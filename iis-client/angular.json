@@ -129,7 +129,8 @@
               "includePaths": [
                 "node_modules/@cerbeor/sandbox-ui/theme/styles"
               ]
-            }
+            },
+            "karmaConfig": "karma.conf.js"
           }
         }
       }
