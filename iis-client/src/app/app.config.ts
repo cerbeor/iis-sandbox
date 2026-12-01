@@ -3,6 +3,8 @@ import {provideRouter, withComponentInputBinding} from '@angular/router';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
 import {provideSandboxTheme} from '@cerbeor/sandbox-ui/theme';
+import {provideSandboxLayout} from '@cerbeor/sandbox-ui/layout';
+import {IisShellContext} from './shared/layout/iis-shell-context';
 
 import {routes} from './app.routes';
 import {authInterceptor, errorInterceptor, provideSandboxCore} from '@cerbeor/sandbox-ui/core';
@@ -16,6 +18,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideSandboxCore({auth: IisAuthAdapter, errorToast: IIS_ERROR_TOAST}),
+    provideSandboxLayout({context: IisShellContext}),
     provideAnimationsAsync(),
       MessageService,
       DialogService,

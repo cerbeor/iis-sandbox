@@ -13,6 +13,8 @@ export class IisAuthAdapter implements AuthAdapter {
   private readonly tenantContext = inject(TenantContextService);
   private readonly router = inject(Router);
 
+  readonly username = this.auth.username;
+
   ensureSession(): Observable<boolean> {
     return this.auth.ensureLoaded().pipe(
       map(() => this.auth.isAuthenticated()),
@@ -24,6 +26,10 @@ export class IisAuthAdapter implements AuthAdapter {
   /** The session cookie only goes to our own API, never to absolute urls. */
   decorateRequest(req: HttpRequest<unknown>): HttpRequest<unknown> {
     return req.url.startsWith('http') ? req : req.clone({withCredentials: true});
+  }
+
+  logout(): void {
+    this.auth.logout();
   }
 
   sessionExpired(): void {
