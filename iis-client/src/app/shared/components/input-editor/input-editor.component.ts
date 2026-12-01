@@ -15,7 +15,7 @@ import {defaultKeymap, history, historyKeymap} from '@codemirror/commands';
 import {HighlightStyle, StreamLanguage, syntaxHighlighting} from '@codemirror/language';
 import {json} from '@codemirror/lang-json';
 import {tags} from '@lezer/highlight';
-import {ThemeService} from '../../../core/services/theme.service';
+import {ThemeService} from '@cerbeor/sandbox-ui/theme';
 
 // ── HL7v2 Language Definition ──
 

@@ -4,7 +4,7 @@ import {Tag} from 'primeng/tag';
 import {Tooltip} from 'primeng/tooltip';
 import {AuthService} from '../../../core/services/auth.service';
 import {TenantContextService} from '../../../core/services/tenant-context.service';
-import {ThemeService} from '../../../core/services/theme.service';
+import {ThemeService} from '@cerbeor/sandbox-ui/theme';
 import {TenantApiService} from '../../../features/tenant/services/tenant-api.service';
 import {getActiveFlavors, ProcessingFlavor} from '../../../features/tenant/models/flavor.model';
 
