@@ -3,8 +3,8 @@ import {provideRouter, withComponentInputBinding} from '@angular/router';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
 import {providePrimeNG} from 'primeng/config';
-import {definePreset} from '@primeuix/styled';
-import Aura from '@primeng/themes/aura';
+import {definePreset} from '@primeuix/themes';
+import Aura from '@primeuix/themes/aura';
 
 import {routes} from './app.routes';
 import {baseUrlInterceptor} from './core/interceptors/base-url.interceptor';
