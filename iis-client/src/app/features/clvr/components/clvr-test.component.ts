@@ -1,6 +1,6 @@
 import {InputEditorComponent} from './../../../shared/components/input-editor/input-editor.component';
 import {Component, inject, Input, signal} from '@angular/core';
-import {CommonModule, JsonPipe} from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import {FormsModule} from '@angular/forms';
 
 // PrimeNG 19 Modules
@@ -28,7 +28,6 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   selector: 'app-clvr-test',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     CardModule,
     ButtonModule,
@@ -38,8 +37,8 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     ToastModule,
     MessageModule,
     ProgressSpinnerModule,
-    InputEditorComponent,
-  ],
+    InputEditorComponent
+],
   providers: [MessageService, ClvrTestApiService, JsonPipe],
   template: `
 
@@ -54,24 +53,24 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
       <p-card header="Signing Keys" class="h-full flex flex-column">
         <div class="form-layout">
-            <p-button
-              label="New Sample"
-              icon="pi pi-file-plus"
-              severity="secondary"
-              outlined="true"
-               size="small"
-              [loading]="loadingKey()"
-              (onClick)="loadExampleKey()"
-              class="w-full">
-            </p-button>
+          <p-button
+            label="New Sample"
+            icon="pi pi-file-plus"
+            severity="secondary"
+            outlined="true"
+            size="small"
+            [loading]="loadingKey()"
+            (onClick)="loadExampleKey()"
+            class="w-full">
+          </p-button>
           <app-input-editor [(content)]="jwk" placeholder="JWK key (EC)" height="360px" />
 
           <div class="options-bar">
             <!-- <div class="facility-field">
-              <label for="facilityName">Sending organization name</label>
-              <input pInputText id="facilityName" [(ngModel)]="facilityName" placeholder="Overrides the message segments" />
-            </div> -->
-            <div class="actions">
+            <label for="facilityName">Sending organization name</label>
+            <input pInputText id="facilityName" [(ngModel)]="facilityName" placeholder="Overrides the message segments" />
+          </div> -->
+          <div class="actions">
             <p-button
               label="Load Key Pair"
               icon="pi pi-key"
@@ -79,119 +78,123 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
               (onClick)="loadKeyPair()"
               >
             </p-button>
-            </div>
           </div>
         </div>
+      </div>
+      @if (keyStatus()) {
         <p-message
-            *ngIf="keyStatus()"
-            [severity]="keyStatus()?.type || 'info'"
-            [text]="keyStatus()?.text || ''"
-            class="w-full">
-          </p-message>
-      </p-card>
-    </div>
+          [severity]="keyStatus()?.type || 'info'"
+          [text]="keyStatus()?.text || ''"
+          class="w-full">
+        </p-message>
+      }
+    </p-card>
+  </div>
 
-    <!-- Panel 2: Bundle Processor -->
-    <div class="col-12 md:col-6 lg:col-3">
-      <p-card header="Bundle Processor" class="h-full flex flex-column">
-        <div class="form-layout">
-          <p-button label="New Sample" icon="pi pi-file-plus" severity="secondary" outlined="true" [loading]="loadingFhir()" (onClick)="loadExampleFhir()"></p-button>
-          <label for="fhirArea" class="font-bold block mb-2">FHIR Bundle JSON:</label>
-          <app-input-editor id="fhirArea" [(content)]="fhirBundle" placeholder="Paste FHIR Bundle JSON here..." height="360px" />
+  <!-- Panel 2: Bundle Processor -->
+  <div class="col-12 md:col-6 lg:col-3">
+    <p-card header="Bundle Processor" class="h-full flex flex-column">
+      <div class="form-layout">
+        <p-button label="New Sample" icon="pi pi-file-plus" severity="secondary" outlined="true" [loading]="loadingFhir()" (onClick)="loadExampleFhir()"></p-button>
+        <label for="fhirArea" class="font-bold block mb-2">FHIR Bundle JSON:</label>
+        <app-input-editor id="fhirArea" [(content)]="fhirBundle" placeholder="Paste FHIR Bundle JSON here..." height="360px" />
 
-          <div class="options-bar">
-            <div class="issuer-field">
-              <label for="issuerField">Issuer (3 letter code):</label>
-              <input pInputText  id="issuerField"  type="text" [(ngModel)]="issuer" maxlength="3"/>
-            </div>
-            <div class="actions">
-              <p-button label="Convert Bundle" icon="pi pi-arrow-down" [loading]="loadingFhir()" (onClick)="convertFhirBundle()"></p-button>
-            </div>
-          </div>
-        </div>
-         <p-message
-            *ngIf="fhirStatus()"
-            [severity]="fhirStatus()?.type || 'info'"
-            [text]="fhirStatus()?.text || ''"
-            class="w-full">
-          </p-message>
-      </p-card>
-    </div>
-
-    <!-- Panel 3: CLVR Token -->
-    <div class="col-12 md:col-6 lg:col-3">
-      <p-card header="CLVR Token" class="h-full flex flex-column">
-        <div class="form-layout">
-          <label for="clvrArea" class="font-bold block mb-2">CLVR Token JSON:</label>
-          <app-input-editor id="clvrArea" [(content)]="clvrTokenJson" placeholder="CLVR Token JSON will appear here..." height="360px" />
-        </div>
         <div class="options-bar">
-          <div class="actions">
-            <p-button
-              label="Sign and Compress"
-              icon="pi pi-shield pi-arrow-down"
-              severity="success"
-              [loading]="loadingClvr()"
-              (onClick)="signAndCompress()">
-            </p-button>
+          <div class="issuer-field">
+            <label for="issuerField">Issuer (3 letter code):</label>
+            <input pInputText  id="issuerField"  type="text" [(ngModel)]="issuer" maxlength="3"/>
           </div>
+          <div class="actions">
+            <p-button label="Convert Bundle" icon="pi pi-arrow-down" [loading]="loadingFhir()" (onClick)="convertFhirBundle()"></p-button>
+          </div>
+        </div>
+      </div>
+      @if (fhirStatus()) {
+        <p-message
+          [severity]="fhirStatus()?.type || 'info'"
+          [text]="fhirStatus()?.text || ''"
+          class="w-full">
+        </p-message>
+      }
+    </p-card>
+  </div>
+
+  <!-- Panel 3: CLVR Token -->
+  <div class="col-12 md:col-6 lg:col-3">
+    <p-card header="CLVR Token" class="h-full flex flex-column">
+      <div class="form-layout">
+        <label for="clvrArea" class="font-bold block mb-2">CLVR Token JSON:</label>
+        <app-input-editor id="clvrArea" [(content)]="clvrTokenJson" placeholder="CLVR Token JSON will appear here..." height="360px" />
+      </div>
+      <div class="options-bar">
+        <div class="actions">
+          <p-button
+            label="Sign and Compress"
+            icon="pi pi-shield pi-arrow-down"
+            severity="success"
+            [loading]="loadingClvr()"
+            (onClick)="signAndCompress()">
+          </p-button>
+        </div>
+        @if (clvrStatus()) {
           <p-message
-            *ngIf="clvrStatus()"
             [severity]="clvrStatus()?.type || 'info'"
             [text]="clvrStatus()?.text || ''"
             class="w-full">
           </p-message>
-        </div>
-      </p-card>
-    </div>
+        }
+      </div>
+    </p-card>
+  </div>
 
-    <!-- Panel 4: CLVR Results & QR -->
-    <div class="col-12 md:col-6 lg:col-3">
-      <p-card header="CLVR Results" class="h-full flex flex-column">
-        <div class="form-layout">
-          <label for="qrArea" class="font-bold block mb-2">QR Code (String):</label>
-          <app-input-editor id="qrArea" [(content)]="qrCodeString" placeholder="QR string..." height="360px" />
+  <!-- Panel 4: CLVR Results & QR -->
+  <div class="col-12 md:col-6 lg:col-3">
+    <p-card header="CLVR Results" class="h-full flex flex-column">
+      <div class="form-layout">
+        <label for="qrArea" class="font-bold block mb-2">QR Code (String):</label>
+        <app-input-editor id="qrArea" [(content)]="qrCodeString" placeholder="QR string..." height="360px" />
 
-          <div class="options-bar">
-            <div class="actions">
-              <p-button
-                label="Parse Token"
-                icon="pi pi-arrow-up"
-                severity="secondary"
-                [loading]="loadingQr()"
-                (onClick)="parseQrToToken()"
-                class="w-full">
-              </p-button>
+        <div class="options-bar">
+          <div class="actions">
+            <p-button
+              label="Parse Token"
+              icon="pi pi-arrow-up"
+              severity="secondary"
+              [loading]="loadingQr()"
+              (onClick)="parseQrToToken()"
+              class="w-full">
+            </p-button>
 
-              <p-button
-                label="Check Signature"
-                icon="pi pi-check-circle"
-                severity="info"
-                [loading]="loadingQr()"
-                (onClick)="checkSignature()"
-                class="w-full">
-              </p-button>
+            <p-button
+              label="Check Signature"
+              icon="pi pi-check-circle"
+              severity="info"
+              [loading]="loadingQr()"
+              (onClick)="checkSignature()"
+              class="w-full">
+            </p-button>
 
-              <p-button label="Open PDF" icon="pi pi-file-pdf" [loading]="loadingQr()" (onClick)="exportPdfFile()" />
+            <p-button label="Open PDF" icon="pi pi-file-pdf" [loading]="loadingQr()" (onClick)="exportPdfFile()" />
 
             <p-dialog header="European Vaccine Certificate" [(visible)]="pdfDialogVisible" [modal]="true" [style]="{ width: '800px', height: '85vh' }">
               @if (pdfUrl()) {
                 <iframe [src]="pdfUrl()!" class="pdf-viewer"></iframe>
               }
             </p-dialog>
-            </div>
           </div>
+        </div>
 
+        @if (qrStatus()) {
           <p-message
-            *ngIf="qrStatus()"
             [severity]="qrStatus()?.type || 'info'"
             [text]="qrStatus()?.text || ''"
             class="w-full mt-2">
           </p-message>
-        </div>
-      </p-card>
-    </div>
+        }
+      </div>
+    </p-card>
   </div>
+</div>
 </div>
 
 <!-- Modal 1: QR Code Image Dialog -->
@@ -201,11 +204,12 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   [modal]="true"
   [style]="{ width: '350px' }">
   <div class="flex justify-content-center align-items-center p-3">
-    <img
-      *ngIf="qrImageUrl()"
-      [src]="qrImageUrl()"
-      alt="Generated Health QR Code"
-      class="max-w-full border-round shadow-2" />
+    @if (qrImageUrl()) {
+      <img
+        [src]="qrImageUrl()"
+        alt="Generated Health QR Code"
+        class="max-w-full border-round shadow-2" />
+    }
   </div>
 </p-dialog>
 
@@ -216,11 +220,12 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   [modal]="true"
   [style]="{ width: '600px' }">
   <div class="flex justify-content-center align-items-center p-3">
-    <img
-      *ngIf="pdfImageUrl()"
-      [src]="pdfImageUrl()"
-      alt="Generated PDF Render"
-      class="max-w-full border-round shadow-2" />
+    @if (pdfImageUrl()) {
+      <img
+        [src]="pdfImageUrl()"
+        alt="Generated PDF Render"
+        class="max-w-full border-round shadow-2" />
+    }
   </div>
 </p-dialog>`,
   styles: `
