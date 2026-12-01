@@ -1,6 +1,6 @@
 import {Routes} from '@angular/router';
 import {adminGuard} from './core/guards/admin.guard';
-import {authGuard} from './core/guards/auth.guard';
+import {authGuard} from '@cerbeor/sandbox-ui/core';
 import {tenantGuard} from './core/guards/tenant.guard';
 import {MainLayoutComponent} from './shared/layout/main-layout/main-layout.component';
 

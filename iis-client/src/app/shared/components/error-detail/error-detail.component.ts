@@ -6,7 +6,7 @@ import { ButtonModule } from 'primeng/button';
 
 /**
  * Simple dialog component that displays the raw error payload returned by the backend.
- * It is opened by {@link errorInterceptor} via DialogService.
+ * It is opened from the global error toast (errorInterceptor in @cerbeor/sandbox-ui/core).
  */
 @Component({
   selector: 'app-error-detail',

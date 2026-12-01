@@ -7,9 +7,8 @@ import {definePreset} from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
 import {routes} from './app.routes';
-import {baseUrlInterceptor} from './core/interceptors/base-url.interceptor';
-import {authInterceptor} from './core/interceptors/auth.interceptor';
-import {errorInterceptor} from './core/interceptors/error.interceptor';
+import {authInterceptor, errorInterceptor, provideSandboxCore} from '@cerbeor/sandbox-ui/core';
+import {IIS_ERROR_TOAST, IisAuthAdapter} from './core/auth/iis-auth.adapter';
 import {MessageService} from 'primeng/api';
 import {DialogService} from 'primeng/dynamicdialog';
 
@@ -36,7 +35,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({eventCoalescing: true}),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withInterceptors([baseUrlInterceptor, authInterceptor, errorInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideSandboxCore({auth: IisAuthAdapter, errorToast: IIS_ERROR_TOAST}),
     provideAnimationsAsync(),
       MessageService,
       DialogService,
