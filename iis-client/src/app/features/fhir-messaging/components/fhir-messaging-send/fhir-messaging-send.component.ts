@@ -6,7 +6,7 @@ import {Card} from 'primeng/card';
 import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
 import {FhirMessagingApiService} from '../../services/fhir-messaging-api.service';
-import {JsonViewerDialogComponent} from '../../../../shared/components/json-viewer-dialog/json-viewer-dialog.component';
+import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
 import {InputEditorComponent} from '../../../../shared/components/input-editor/input-editor.component';
 
 @Component({
@@ -66,7 +66,7 @@ import {InputEditorComponent} from '../../../../shared/components/input-editor/i
         <p-message severity="error" [text]="error()!" styleClass="mt-4 w-full" />
       }
 
-      <app-json-viewer-dialog />
+      <sui-json-viewer-dialog />
     </div>
   `,
   styles: `

@@ -5,9 +5,7 @@ import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
 import {VciConversionResult, VciDemoApiService} from '../../services/vci-demo-api.service';
 import {InputEditorComponent} from '../../../../../shared/components/input-editor/input-editor.component';
-import {
-  JsonViewerDialogComponent
-} from '../../../../../shared/components/json-viewer-dialog/json-viewer-dialog.component';
+import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-vci-demo',
@@ -73,7 +71,7 @@ import {
         Note: JWS (JSON Web Signature) generation is not yet implemented.
       </p-message>
 
-      <app-json-viewer-dialog />
+      <sui-json-viewer-dialog />
     </div>
   `,
   styles: `

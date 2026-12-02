@@ -4,7 +4,7 @@ import {Button} from 'primeng/button';
 import {Dialog} from 'primeng/dialog';
 import {ShLinkPayload} from '../../models/shlink.model';
 import {PatientApiService} from '../../services/patient-api.service';
-import {QrCodeCardComponent} from '../../../../shared/components/qr-code-card/qr-code-card.component';
+import {QrCodeCardComponent} from '@cerbeor/sandbox-ui/ui';
 import {ShLinkGenerateComponent} from '../../../shlink/components/shlink-generate/shlink-generate.component';
 import {ShLinkTableComponent} from '../../../shlink/components/shlink-table/shlink-table.component';
 
@@ -17,7 +17,7 @@ import {ShLinkTableComponent} from '../../../shlink/components/shlink-table/shli
       <h3>Smart Health Link</h3>
       <div class="cards-grid">
         @if (patientShLink()) {
-          <app-qr-code-card
+          <sui-qr-code-card
             header="Patient Static Link"
             flag="L"
             description="Long term, statically defined Smart Health Link to the Patient Resource"
@@ -26,7 +26,7 @@ import {ShLinkTableComponent} from '../../../shlink/components/shlink-table/shli
           />
         }
         @if (ipsShLink()) {
-          <app-qr-code-card
+          <sui-qr-code-card
             flag="L"
             header="IPS Static Link"
             description="Long term, statically defined Smart Health Link to the IPS"

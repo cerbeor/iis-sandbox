@@ -8,7 +8,7 @@ import {Dialog} from 'primeng/dialog';
 import {ShLinkApiService, ShLinkGenerated} from '../../services/shlink-api.service';
 import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
-import {QrCodeCardComponent} from '../../../../shared/components/qr-code-card/qr-code-card.component';
+import {QrCodeCardComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-shlink-table',
@@ -62,7 +62,7 @@ import {QrCodeCardComponent} from '../../../../shared/components/qr-code-card/qr
     <p-dialog [(visible)]="qrDialogVisible" [modal]="true" [style]="{ width: '400px' }">
       @if (selectedLink()) {
         <div class="qr-view">
-          <app-qr-code-card
+          <sui-qr-code-card
             [flag]="selectedLink()?.flag ?? ''"
             [codeUri]="selectedLink()?.encodedQR ?? ''"
             [description]="selectedLink()?.description"
@@ -70,7 +70,7 @@ import {QrCodeCardComponent} from '../../../../shared/components/qr-code-card/qr
             [manifestUrl]="selectedLink()?.url"
             [exp]="selectedLink()?.exp"
             [createdAt]="selectedLink()?.createdAt"
-          ></app-qr-code-card>
+          ></sui-qr-code-card>
         </div>
       }
     </p-dialog>
