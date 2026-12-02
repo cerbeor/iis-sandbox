@@ -6,13 +6,12 @@ import {Card} from 'primeng/card';
 import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
 import {FhirMessagingApiService} from '../../services/fhir-messaging-api.service';
-import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
-import {InputEditorComponent} from '../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-fhir-messaging-send',
   standalone: true,
-  imports: [FormsModule, InputText, Button, Card, Message, Tooltip, JsonViewerDialogComponent, InputEditorComponent],
+  imports: [FormsModule, InputText, Button, Card, Message, Tooltip, JsonViewerDialogComponent, CodeEditorComponent],
   template: `
     <div class="fhir-messaging">
       <h1>FHIR Messaging</h1>
@@ -32,7 +31,7 @@ import {InputEditorComponent} from '../../../../shared/components/input-editor/i
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(messageData())" />
             <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" pTooltip="View JSON" (onClick)="jsonViewer().open(messageData())" />
           </div>
-          <app-input-editor [(content)]="messageData" language="json" placeholder="Paste a FHIR R4 Bundle (JSON) here..." height="360px" />
+          <sui-code-editor [(content)]="messageData" language="json" placeholder="Paste a FHIR R4 Bundle (JSON) here..." height="360px" />
 
           <div class="options-bar">
             <div class="facility-field">
@@ -57,7 +56,7 @@ import {InputEditorComponent} from '../../../../shared/components/input-editor/i
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(response()!)" />
             <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" pTooltip="View JSON" (onClick)="jsonViewer().open(response()!)" />
           </div>
-          <app-input-editor [content]="response() ?? ''" [readonly]="true" language="json" height="288px" />
+          <sui-code-editor [content]="response() ?? ''" [readonly]="true" language="json" height="288px" />
         </div>
         </p-card>
       }

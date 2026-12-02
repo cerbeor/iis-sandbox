@@ -4,13 +4,12 @@ import {Card} from 'primeng/card';
 import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
 import {VciConversionResult, VciDemoApiService} from '../../services/vci-demo-api.service';
-import {InputEditorComponent} from '../../../../../shared/components/input-editor/input-editor.component';
-import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
+import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-vci-demo',
   standalone: true,
-  imports: [Button, Card, Message, Tooltip, InputEditorComponent, JsonViewerDialogComponent],
+  imports: [Button, Card, Message, Tooltip, CodeEditorComponent, JsonViewerDialogComponent],
   template: `
     <div class="vci-demo">
       <h1>VCI Demonstration</h1>
@@ -26,7 +25,7 @@ import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(messageData())" />
           </div>
-          <app-input-editor [(content)]="messageData" placeholder="Paste RSP message here..." height="360px" />
+          <sui-code-editor [(content)]="messageData" placeholder="Paste RSP message here..." height="360px" />
           <div class="actions">
             <p-button label="Convert to FHIR + VC" icon="pi pi-shield" (onClick)="onConvert()" [loading]="converting()" />
             <p-button label="Reset" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="onReset()" />
@@ -41,7 +40,7 @@ import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(fhirPatientJson())" />
             <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" pTooltip="View JSON" (onClick)="jsonViewer().open(fhirPatientJson())" />
           </div>
-          <app-input-editor [content]="fhirPatientJson()" [readonly]="true" language="json" height="240px" />
+          <sui-code-editor [content]="fhirPatientJson()" [readonly]="true" language="json" height="240px" />
         </p-card>
 
         <p-card header="FHIR Immunization" styleClass="mt-4">
@@ -50,7 +49,7 @@ import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(fhirImmunizationJson())" />
             <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" pTooltip="View JSON" (onClick)="jsonViewer().open(fhirImmunizationJson())" />
           </div>
-          <app-input-editor [content]="fhirImmunizationJson()" [readonly]="true" language="json" height="240px" />
+          <sui-code-editor [content]="fhirImmunizationJson()" [readonly]="true" language="json" height="240px" />
         </p-card>
 
         <p-card header="Verifiable Credential" styleClass="mt-4">
@@ -59,7 +58,7 @@ import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(vcJson())" />
             <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" pTooltip="View JSON" (onClick)="jsonViewer().open(vcJson())" />
           </div>
-          <app-input-editor [content]="vcJson()" [readonly]="true" language="json" height="288px" />
+          <sui-code-editor [content]="vcJson()" [readonly]="true" language="json" height="288px" />
         </p-card>
       }
 

@@ -9,7 +9,7 @@ import {getActiveFlavors, ProcessingFlavor} from '../../models/flavor.model';
 import {TenantApiService} from '../../services/tenant-api.service';
 import {TenantContextService} from '../../../../core/services/tenant-context.service';
 import {TenantCreateDialogComponent} from '../tenant-create-dialog/tenant-create-dialog.component';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-tenant-list',
@@ -32,7 +32,7 @@ import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spi
       </div>
 
       @if (loading()) {
-        <app-loading-spinner />
+        <sui-loading-spinner />
       } @else {
         <p-table [value]="tenants()" [paginator]="true" [rows]="10" [rowHover]="true" styleClass="p-datatable-sm">
           <ng-template #header>

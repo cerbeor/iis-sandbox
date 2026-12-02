@@ -7,7 +7,7 @@ import {Button} from 'primeng/button';
 import {Tag} from 'primeng/tag';
 import {Message} from 'primeng/message';
 import {MessageService} from 'primeng/api';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {UserSelfApiService} from '../../services/user-self-api.service';
 import {MIN_PASSWORD_LENGTH, UserProfile} from '../../models/user.model';
 
@@ -30,7 +30,7 @@ import {MIN_PASSWORD_LENGTH, UserProfile} from '../../models/user.model';
       </div>
 
       @if (loading()) {
-        <app-loading-spinner />
+        <sui-loading-spinner />
       } @else {
         @if (profile(); as user) {
         <div class="account-grid">

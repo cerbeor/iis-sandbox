@@ -8,7 +8,7 @@ import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {RecommendationApiService} from '../../services/recommendation-api.service';
 import {RecommendationItem} from '../../../patient/models/recommendation.model';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 
 @Component({
@@ -26,7 +26,7 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
       </div>
 
       @if (loading()) {
-        <app-loading-spinner />
+        <sui-loading-spinner />
       } @else {
         <p-table
           #dt

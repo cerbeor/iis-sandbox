@@ -5,12 +5,12 @@ import {Button} from 'primeng/button';
 import {Card} from 'primeng/card';
 import {Message} from 'primeng/message';
 import {PopApiService} from '../../services/pop-api.service';
-import {InputEditorComponent} from '../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-pop-send',
   standalone: true,
-  imports: [FormsModule, InputText, Button, Card, Message, InputEditorComponent],
+  imports: [FormsModule, InputText, Button, Card, Message, CodeEditorComponent],
   template: `
     <div class="pop-send">
       <h1>Send Now</h1>
@@ -29,7 +29,7 @@ import {InputEditorComponent} from '../../../../shared/components/input-editor/i
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(messageData())" />
           </div>
-          <app-input-editor [(content)]="messageData" placeholder="Paste HL7 VXU message here..." height="360px" />
+          <sui-code-editor [(content)]="messageData" placeholder="Paste HL7 VXU message here..." height="360px" />
 
           <div class="options-bar">
             <div class="facility-field">
@@ -51,7 +51,7 @@ import {InputEditorComponent} from '../../../../shared/components/input-editor/i
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(response()!)" />
           </div>
-          <app-input-editor [content]="response() ?? ''" [readonly]="true" height="288px" />
+          <sui-code-editor [content]="response() ?? ''" [readonly]="true" height="288px" />
           </div>
         </p-card>
       }

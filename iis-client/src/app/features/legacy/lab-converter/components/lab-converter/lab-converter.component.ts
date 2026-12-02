@@ -4,12 +4,12 @@ import {Card} from 'primeng/card';
 import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
 import {LabConversionResult, LabConverterApiService} from '../../services/lab-converter-api.service';
-import {InputEditorComponent} from '../../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-lab-converter',
   standalone: true,
-  imports: [Button, Card, Message, Tooltip, InputEditorComponent],
+  imports: [Button, Card, Message, Tooltip, CodeEditorComponent],
   template: `
     <div class="lab-converter">
       <h1>ORU to VXU Lab Converter</h1>
@@ -28,7 +28,7 @@ import {InputEditorComponent} from '../../../../../shared/components/input-edito
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(messageData())" />
           </div>
-          <app-input-editor [(content)]="messageData" placeholder="Paste ORU^R01 lab message here..." height="360px" />
+          <sui-code-editor [(content)]="messageData" placeholder="Paste ORU^R01 lab message here..." height="360px" />
           <div class="actions">
             <p-button label="Convert" icon="pi pi-arrow-right" (onClick)="onConvert()" [loading]="converting()" />
             <p-button label="Reset" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="onReset()" />
@@ -43,7 +43,7 @@ import {InputEditorComponent} from '../../../../../shared/components/input-edito
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(result()!.vxuMessage)" />
           </div>
-          <app-input-editor [content]="result()!.vxuMessage" [readonly]="true" height="288px" />
+          <sui-code-editor [content]="result()!.vxuMessage" [readonly]="true" height="288px" />
         </p-card>
       }
 

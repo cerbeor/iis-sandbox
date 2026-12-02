@@ -4,12 +4,12 @@ import {Card} from 'primeng/card';
 import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
 import {QueryConverterApiService} from '../../services/query-converter-api.service';
-import {InputEditorComponent} from '../../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-query-converter',
   standalone: true,
-  imports: [Button, Card, Message, Tooltip, InputEditorComponent],
+  imports: [Button, Card, Message, Tooltip, CodeEditorComponent],
   template: `
     <div class="query-converter">
       <h1>Query Converter</h1>
@@ -25,7 +25,7 @@ import {InputEditorComponent} from '../../../../../shared/components/input-edito
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(messageData())" />
           </div>
-          <app-input-editor [(content)]="messageData" placeholder="Paste HL7 VXU message here..." height="360px" />
+          <sui-code-editor [(content)]="messageData" placeholder="Paste HL7 VXU message here..." height="360px" />
           <div class="actions">
             <p-button label="Convert to QBP-Z34" icon="pi pi-arrow-right" (onClick)="onConvert('QBP-Z34')" [loading]="converting()" />
             <p-button label="Convert to QBP-Z44" icon="pi pi-arrow-right" severity="secondary" (onClick)="onConvert('QBP-Z44')" [loading]="converting()" />
@@ -40,7 +40,7 @@ import {InputEditorComponent} from '../../../../../shared/components/input-edito
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(response()!)" />
           </div>
-          <app-input-editor [content]="response() ?? ''" [readonly]="true" height="288px" />
+          <sui-code-editor [content]="response() ?? ''" [readonly]="true" height="288px" />
         </p-card>
       }
 

@@ -8,7 +8,7 @@ import {IisVaccination} from '../../models/vaccination.model';
 import {VaccinationApiService} from '../../services/vaccination-api.service';
 import {TenantContextService} from '../../../../core/services/tenant-context.service';
 import {VaccinationRelatedComponent} from '../vaccination-related/vaccination-related.component';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 
 @Component({
@@ -17,7 +17,7 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
   imports: [Card, Fieldset, Tag, Button, VaccinationRelatedComponent, LoadingSpinnerComponent, DateFormatPipe],
   template: `
     @if (loading()) {
-      <app-loading-spinner />
+      <sui-loading-spinner />
     } @else if (vaccination()) {
       <div class="vaccination-detail">
         <div class="page-header">

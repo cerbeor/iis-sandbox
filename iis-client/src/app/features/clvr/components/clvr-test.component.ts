@@ -1,4 +1,4 @@
-import {InputEditorComponent} from './../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
 import {Component, inject, Input, signal} from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -37,7 +37,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     ToastModule,
     MessageModule,
     ProgressSpinnerModule,
-    InputEditorComponent
+    CodeEditorComponent
 ],
   providers: [MessageService, ClvrTestApiService, JsonPipe],
   template: `
@@ -63,7 +63,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
             (onClick)="loadExampleKey()"
             class="w-full">
           </p-button>
-          <app-input-editor [(content)]="jwk" placeholder="JWK key (EC)" height="360px" />
+          <sui-code-editor [(content)]="jwk" placeholder="JWK key (EC)" height="360px" />
 
           <div class="options-bar">
             <!-- <div class="facility-field">
@@ -97,7 +97,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
       <div class="form-layout">
         <p-button label="New Sample" icon="pi pi-file-plus" severity="secondary" outlined="true" [loading]="loadingFhir()" (onClick)="loadExampleFhir()"></p-button>
         <label for="fhirArea" class="font-bold block mb-2">FHIR Bundle JSON:</label>
-        <app-input-editor id="fhirArea" [(content)]="fhirBundle" placeholder="Paste FHIR Bundle JSON here..." height="360px" />
+        <sui-code-editor id="fhirArea" [(content)]="fhirBundle" placeholder="Paste FHIR Bundle JSON here..." height="360px" />
 
         <div class="options-bar">
           <div class="issuer-field">
@@ -124,7 +124,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     <p-card header="CLVR Token" class="h-full flex flex-column">
       <div class="form-layout">
         <label for="clvrArea" class="font-bold block mb-2">CLVR Token JSON:</label>
-        <app-input-editor id="clvrArea" [(content)]="clvrTokenJson" placeholder="CLVR Token JSON will appear here..." height="360px" />
+        <sui-code-editor id="clvrArea" [(content)]="clvrTokenJson" placeholder="CLVR Token JSON will appear here..." height="360px" />
       </div>
       <div class="options-bar">
         <div class="actions">
@@ -152,7 +152,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     <p-card header="CLVR Results" class="h-full flex flex-column">
       <div class="form-layout">
         <label for="qrArea" class="font-bold block mb-2">QR Code (String):</label>
-        <app-input-editor id="qrArea" [(content)]="qrCodeString" placeholder="QR string..." height="360px" />
+        <sui-code-editor id="qrArea" [(content)]="qrCodeString" placeholder="QR string..." height="360px" />
 
         <div class="options-bar">
           <div class="actions">

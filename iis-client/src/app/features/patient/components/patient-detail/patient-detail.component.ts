@@ -12,7 +12,7 @@ import {MdmLink} from '../../models/mdm-link.model';
 import {VaccinationMaster} from '../../../vaccination/models/vaccination.model';
 import {PatientApiService} from '../../services/patient-api.service';
 import {TenantContextService} from '../../../../core/services/tenant-context.service';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {PatientObservationsComponent} from '../patient-observations/patient-observations.component';
 import {PatientRelatedComponent} from '../patient-related/patient-related.component';
 import {PatientMdmChartComponent} from '../patient-mdm-chart/patient-mdm-chart.component';
@@ -48,7 +48,7 @@ import {Card} from "primeng/card";
   ],
   template: `
     @if (loading()) {
-      <app-loading-spinner />
+      <sui-loading-spinner />
     } @else if (patient()) {
       <div class="patient-detail">
         <div class="page-header">

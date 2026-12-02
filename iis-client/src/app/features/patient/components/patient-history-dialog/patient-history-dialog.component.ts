@@ -10,7 +10,7 @@ import {MessageDetailComponent} from '../../../message/components/message-detail
 import {PatientApiService} from '../../services/patient-api.service';
 import {TenantContextService} from '../../../../core/services/tenant-context.service';
 import {environment} from '../../../../../environments/environment';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 
 @Component({
@@ -27,7 +27,7 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
         <p-tabpanels>
           <p-tabpanel value="0">
             @if (loadingMessages()) {
-              <app-loading-spinner />
+              <sui-loading-spinner />
             } @else {
               <p-table [value]="messages()" [paginator]="messages().length > 10" [rows]="10" [rowHover]="true" styleClass="p-datatable-sm">
                 <ng-template #header>

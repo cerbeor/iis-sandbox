@@ -9,12 +9,12 @@ import {TableModule} from 'primeng/table';
 import {Tooltip} from 'primeng/tooltip';
 import {Tag} from 'primeng/tag';
 import {FitsApiService, FitsInspectResult} from '../../services/fits-api.service';
-import {InputEditorComponent} from '../../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-fits',
   standalone: true,
-  imports: [FormsModule, Button, Card, Message, InputText, Select, TableModule, Tooltip, Tag, InputEditorComponent],
+  imports: [FormsModule, Button, Card, Message, InputText, Select, TableModule, Tooltip, Tag, CodeEditorComponent],
   template: `
     <div class="fits">
       <h1>FITS RSP Inspector</h1>
@@ -40,7 +40,7 @@ import {InputEditorComponent} from '../../../../../shared/components/input-edito
             <span class="spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(messageData())" />
           </div>
-          <app-input-editor [(content)]="messageData" placeholder="Paste RSP message here..." height="360px" />
+          <sui-code-editor [(content)]="messageData" placeholder="Paste RSP message here..." height="360px" />
           <div class="field">
             <label for="testName">JUnit Test Name</label>
             <input pInputText id="testName" [(ngModel)]="testName" placeholder="testCaseName" />
@@ -124,7 +124,7 @@ import {InputEditorComponent} from '../../../../../shared/components/input-edito
               <span class="spacer"></span>
               <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(result()!.junitCode)" />
             </div>
-            <app-input-editor [content]="result()!.junitCode" [readonly]="true" language="none" height="288px" />
+            <sui-code-editor [content]="result()!.junitCode" [readonly]="true" language="none" height="288px" />
           </p-card>
         }
       }

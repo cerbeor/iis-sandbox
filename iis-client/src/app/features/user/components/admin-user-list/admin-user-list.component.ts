@@ -11,7 +11,7 @@ import {Tooltip} from 'primeng/tooltip';
 import {Message} from 'primeng/message';
 import {ConfirmDialog} from 'primeng/confirmdialog';
 import {ConfirmationService, MessageService} from 'primeng/api';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {AdminUserApiService} from '../../services/admin-user-api.service';
 import {AdminUserSummary, ALL_USER_ROLES, MIN_PASSWORD_LENGTH, UserRole} from '../../models/user.model';
 import {AuthService} from '../../../../core/services/auth.service';
@@ -50,7 +50,7 @@ import {AuthService} from '../../../../core/services/auth.service';
       </div>
 
       @if (loading()) {
-        <app-loading-spinner />
+        <sui-loading-spinner />
       } @else {
         <p-table
           [value]="users()"

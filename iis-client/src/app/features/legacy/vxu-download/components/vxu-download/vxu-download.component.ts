@@ -8,12 +8,12 @@ import {Checkbox} from 'primeng/checkbox';
 import {DatePicker} from 'primeng/datepicker';
 import {Tooltip} from 'primeng/tooltip';
 import {VxuDownloadApiService} from '../../services/vxu-download-api.service';
-import {InputEditorComponent} from '../../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-vxu-download',
   standalone: true,
-  imports: [FormsModule, Button, Card, Message, InputText, Checkbox, DatePicker, Tooltip, InputEditorComponent],
+  imports: [FormsModule, Button, Card, Message, InputText, Checkbox, DatePicker, Tooltip, CodeEditorComponent],
   template: `
     <div class="vxu-download">
       <h1>VXU Download for CDC Reporting</h1>
@@ -59,7 +59,7 @@ import {InputEditorComponent} from '../../../../../shared/components/input-edito
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(response()!)" />
             <p-button icon="pi pi-download" [rounded]="true" [text]="true" size="small" pTooltip="Download" (onClick)="download()" />
           </div>
-          <app-input-editor [content]="response() ?? ''" [readonly]="true" height="400px" />
+          <sui-code-editor [content]="response() ?? ''" [readonly]="true" height="400px" />
         </p-card>
       }
 

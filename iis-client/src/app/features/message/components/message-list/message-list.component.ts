@@ -7,7 +7,7 @@ import {Dialog} from 'primeng/dialog';
 import {MessageReceived} from '../../models/message.model';
 import {MessageApiService} from '../../services/message-api.service';
 import {MessageDetailComponent} from '../message-detail/message-detail.component';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 
 @Component({
@@ -25,7 +25,7 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
       </div>
 
       @if (loading()) {
-        <app-loading-spinner />
+        <sui-loading-spinner />
       } @else {
         <p-table [value]="messages()" [paginator]="true" [rows]="10" [rowHover]="true" styleClass="p-datatable-sm">
           <ng-template #header>

@@ -4,7 +4,7 @@ import {ButtonModule} from 'primeng/button';
 import {RouterOutlet} from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
-import {ErrorDetailComponent} from './shared/components/error-detail/error-detail.component';
+import {ErrorDetailComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-root',

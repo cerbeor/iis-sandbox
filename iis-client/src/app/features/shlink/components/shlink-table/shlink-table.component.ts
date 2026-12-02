@@ -6,9 +6,8 @@ import {ConfirmDialog} from 'primeng/confirmdialog';
 import {ConfirmationService} from 'primeng/api';
 import {Dialog} from 'primeng/dialog';
 import {ShLinkApiService, ShLinkGenerated} from '../../services/shlink-api.service';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent, QrCodeCardComponent} from '@cerbeor/sandbox-ui/ui';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
-import {QrCodeCardComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-shlink-table',
@@ -17,7 +16,7 @@ import {QrCodeCardComponent} from '@cerbeor/sandbox-ui/ui';
   providers: [ConfirmationService],
   template: `
     @if (loading()) {
-      <app-loading-spinner />
+      <sui-loading-spinner />
     } @else {
       <p-table [value]="shLinks()" [paginator]="true" [rows]="10" [rowHover]="true" styleClass="p-datatable-sm">
         <ng-template #header>

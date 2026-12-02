@@ -14,7 +14,7 @@ import {ConfirmDialog} from 'primeng/confirmdialog';
 import {ConfirmationService} from 'primeng/api';
 import {SubscriptionApiService} from '../../services/subscription-api.service';
 import {SubscriptionItem, TriggerRequest} from '../../models/subscription.model';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 
 const OPERATION_SAMPLE = `{
   "resourceType": "OperationOutcome",
@@ -53,7 +53,7 @@ const OPERATION_SAMPLE = `{
           FHIR Subscriptions are only available when the server is running in FHIR R5 mode. The current deployment uses FHIR R4.
         </p-message>
       } @else if (loading()) {
-        <app-loading-spinner />
+        <sui-loading-spinner />
       } @else {
         <p-iconfield class="filter-field">
           <p-inputicon styleClass="pi pi-search" />

@@ -8,7 +8,7 @@ import {Button} from 'primeng/button';
 import {TableModule} from 'primeng/table';
 import {PatientMaster} from '../../models/patient.model';
 import {PatientApiService} from '../../services/patient-api.service';
-import {LoadingSpinnerComponent} from '../../../../shared/components/loading-spinner/loading-spinner.component';
+import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 import {PatientHistoryDialogComponent} from '../patient-history-dialog/patient-history-dialog.component';
 
@@ -21,7 +21,7 @@ import {PatientHistoryDialogComponent} from '../patient-history-dialog/patient-h
       <h1>Patients</h1>
 
       @if (loading()) {
-        <app-loading-spinner />
+        <sui-loading-spinner />
       } @else {
         <p-table
           #dt

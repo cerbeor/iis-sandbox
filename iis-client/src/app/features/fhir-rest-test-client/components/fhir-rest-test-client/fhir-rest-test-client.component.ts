@@ -6,8 +6,7 @@ import {Button} from 'primeng/button';
 import {Card} from 'primeng/card';
 import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
-import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
-import {InputEditorComponent} from '../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
 import {FhirRestTestClientService} from '../../services/fhir-rest-test-client.service';
 import {TenantContextService} from '../../../../core/services/tenant-context.service';
 import {tap} from 'rxjs';
@@ -28,7 +27,7 @@ import {tap} from 'rxjs';
     Message,
     Tooltip,
     JsonViewerDialogComponent,
-    InputEditorComponent,
+    CodeEditorComponent,
   ],
   template: `
     <div class="fhir-rest-test-client">
@@ -88,7 +87,7 @@ import {tap} from 'rxjs';
 
           <!-- Request body editor for create/update/search -->
           @if (needsBody()) {
-            <app-input-editor [(content)]="requestBody" language="json" placeholder="JSON payload..." height="300px" />
+            <sui-code-editor [(content)]="requestBody" language="json" placeholder="JSON payload..." height="300px" />
           }
 
           <div class="actions">
@@ -105,7 +104,7 @@ import {tap} from 'rxjs';
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(response()!)" />
             <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" pTooltip="View JSON" (onClick)="jsonViewer().open(response()!)" />
           </div>
-          <app-input-editor [content]="response()!!" [readonly]="true" language="json" height="300px" />
+          <sui-code-editor [content]="response()!!" [readonly]="true" language="json" height="300px" />
         </p-card>
       }
 

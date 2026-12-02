@@ -7,13 +7,12 @@ import {Message} from 'primeng/message';
 import {Tooltip} from 'primeng/tooltip';
 import {V2ToFhirApiService} from '../../services/v2-to-fhir-api.service';
 import {PopApiService} from '../../../pop/services/pop-api.service';
-import {JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
-import {InputEditorComponent} from '../../../../shared/components/input-editor/input-editor.component';
+import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-ui/ui';
 
 @Component({
   selector: 'app-v2-to-fhir-convert',
   standalone: true,
-  imports: [FormsModule, InputText, Button, Card, Message, Tooltip, JsonViewerDialogComponent, InputEditorComponent],
+  imports: [FormsModule, InputText, Button, Card, Message, Tooltip, JsonViewerDialogComponent, CodeEditorComponent],
   template: `
     <div class="v2-to-fhir">
       <h1>V2 to FHIR Converter</h1>
@@ -32,7 +31,7 @@ import {InputEditorComponent} from '../../../../shared/components/input-editor/i
             <span class="toolbar-spacer"></span>
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(messageData())" />
           </div>
-          <app-input-editor [(content)]="messageData" placeholder="Paste HL7 V2 message here..." height="360px" />
+          <sui-code-editor [(content)]="messageData" placeholder="Paste HL7 V2 message here..." height="360px" />
 
           <div class="options-bar">
             <div class="facility-field">
@@ -55,7 +54,7 @@ import {InputEditorComponent} from '../../../../shared/components/input-editor/i
               <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(response()!)" />
               <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" pTooltip="View JSON" (onClick)="jsonViewer().open(response()!)" />
             </div>
-            <app-input-editor [content]="response() ?? ''" [readonly]="true" language="json" height="288px" />
+            <sui-code-editor [content]="response() ?? ''" [readonly]="true" language="json" height="288px" />
           </div>
         </p-card>
       }
