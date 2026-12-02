@@ -14,7 +14,7 @@ server:
 iis:
   deployment:
     url:
-      host: "localhost:8080"
+      host: "localhost:${SERVER_PORT:8080}"
     admin:
       # Blank by default on purpose: AdminBootstrap refuses to seed an account
       # unless both a name and a real password are supplied.
