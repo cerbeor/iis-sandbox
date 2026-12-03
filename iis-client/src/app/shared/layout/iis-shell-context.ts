@@ -6,7 +6,7 @@ import {TenantContextService} from '../../core/services/tenant-context.service';
 /** A tenant page, linked under /t/:tenantName. */
 type TenantPage = Omit<NavItem, 'link'> & {path: string};
 
-const TENANT_SECTIONS: {title: string; pages: TenantPage[]}[] = [
+const TENANT_SECTIONS: {title: string; pages: TenantPage[]; placement?: NavSection['placement']}[] = [
   {
     title: 'Tenant',
     pages: [
@@ -35,6 +35,8 @@ const TENANT_SECTIONS: {title: string; pages: TenantPage[]}[] = [
   },
   {
     title: 'Legacy Tools',
+    // Pinned to the sidebar's bottom, out of the way of the main tenant pages.
+    placement: 'bottom',
     pages: [
       {label: 'Query Converter', icon: 'pi pi-sort-alt', path: 'legacy/query-converter'},
       {label: 'COVID Generate', icon: 'pi pi-bolt', path: 'legacy/covid-generate'},
@@ -59,23 +61,29 @@ export class IisShellContext implements ShellContext {
     const sections: NavSection[] = [
       {
         title: 'Overview',
+        // Pinned at the top, without a title, as in EHR.
+        placement: 'top',
         items: [
-          {label: 'Dashboard', icon: 'pi pi-home', link: `${prefix}/dashboard`},
-          {label: 'Tenants', icon: 'pi pi-building', link: `${prefix}/tenants`},
+          {label: 'Home', icon: 'pi pi-home', link: `${prefix}/dashboard`},
+          {label: 'All Tenants', icon: 'pi pi-building', link: `${prefix}/tenants`},
         ],
       },
     ];
     if (tenant) {
       for (const section of TENANT_SECTIONS) {
         sections.push({
-          // The first tenant section names the tenant, as the sidebar did.
+          // The first tenant section names the tenant, as the sidebar did;
+          // its id keeps the group's open/closed state across tenants.
           title: section.title === 'Tenant' ? `Tenant: ${tenant}` : section.title,
+          id: section.title,
+          placement: section.placement,
           items: section.pages.map(({path, ...page}) => ({...page, link: `${prefix}/${path}`})),
         });
       }
     }
     sections.push({
       title: 'Account',
+      placement: 'bottom',
       items: [
         {label: 'My Account', icon: 'pi pi-user', link: '/account'},
         ...(this.auth.isAdmin() ? [{label: 'User Administration', icon: 'pi pi-users', link: '/admin/users'}] : []),

@@ -16,11 +16,12 @@ function links(context: IisShellContext): string[] {
 }
 
 describe('IisShellContext', () => {
-  it('offers the dashboard, tenants and account before a tenant is chosen', () => {
+  it('offers home, all tenants and account before a tenant is chosen', () => {
     const {context} = setup();
 
     expect(context.navSections().map((s) => s.title)).toEqual(['Overview', 'Account']);
     expect(links(context)).toEqual(['/dashboard', '/tenants', '/account']);
+    expect(context.navSections()[0].items.map((item) => item.label)).toEqual(['Home', 'All Tenants']);
     expect(context.breadcrumbs()).toEqual([]);
   });
 
@@ -40,6 +41,22 @@ describe('IisShellContext', () => {
     expect(links(context)).toContain('/t/acme/patients');
     expect(links(context)).toContain('/t/acme/legacy/vac-dedup');
     expect(links(context)).toContain('/account');
+  });
+
+  it('pins the overview at the top, and legacy tools and account at the bottom', () => {
+    const {context, tenants} = setup();
+    tenants.setTenant({orgId: 2, organizationName: 'acme'});
+
+    expect(context.navSections().map((s) => [s.title, s.placement])).toEqual([
+      ['Overview', 'top'],
+      ['Tenant: acme', undefined],
+      ['Entry Points', undefined],
+      ['Features', undefined],
+      ['Legacy Tools', 'bottom'],
+      ['Account', 'bottom'],
+    ]);
+    // The tenant group keeps one id whatever the tenant, so its open state sticks.
+    expect(context.navSections()[1].id).toBe('Tenant');
   });
 
   it('shows the tenant as the breadcrumb', () => {
