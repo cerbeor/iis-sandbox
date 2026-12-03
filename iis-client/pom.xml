@@ -19,6 +19,13 @@
     <npm.version>11.13.0</npm.version>
     <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
     <skip.frontend>false</skip.frontend>
+    <!--
+      The specs (npm run test:ci, Karma on headless Chrome) run in the test phase.
+      They need Chrome, or CHROME_BIN pointing at a Chrome binary. Skip only them
+      with -Dskip.frontend.tests=true; -DskipTests and -Dmaven.test.skip=true skip
+      them as well (with the Java tests); -Pdev skips the whole frontend.
+    -->
+    <skip.frontend.tests>${skip.frontend}</skip.frontend.tests>
   </properties>
 
   <profiles>
@@ -26,6 +33,19 @@
       <id>dev</id>
       <properties>
         <skip.frontend>true</skip.frontend>
+      </properties>
+    </profile>
+    <!-- The frontend plugin honours -DskipTests itself, but not maven.test.skip. -->
+    <profile>
+      <id>skip-frontend-tests</id>
+      <activation>
+        <property>
+          <name>maven.test.skip</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <skip.frontend.tests>true</skip.frontend.tests>
       </properties>
     </profile>
   </profiles>
@@ -75,6 +95,17 @@
             <phase>generate-resources</phase>
             <configuration>
               <arguments>run build -- --configuration=production</arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-test</id>
+            <goals>
+              <goal>npm</goal>
+            </goals>
+            <phase>test</phase>
+            <configuration>
+              <arguments>run test:ci</arguments>
+              <skip>${skip.frontend.tests}</skip>
             </configuration>
           </execution>
         </executions>

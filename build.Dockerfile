@@ -19,8 +19,9 @@ RUN apt-get update && apt-get install -y  \
 # Copy the source code into the container
 COPY . .
 
-# Ensure the script is executable and run it to create the .jar file
-RUN chmod +x dependencies.sh && chmod +x build.sh && ./build.sh
+# Ensure the script is executable and run it to create the .jar file.
+# No Chrome in this image: the client's specs (Karma) are skipped here; CI runs them.
+RUN chmod +x dependencies.sh && chmod +x build.sh && ./build.sh -Dskip.frontend.tests=true
 
 # ==========================================
 # Stage 2: Deploy
