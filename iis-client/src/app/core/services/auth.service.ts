@@ -7,6 +7,17 @@ import {environment} from '../../../environments/environment';
 import {TenantContextService} from './tenant-context.service';
 import {TenantApiService} from '../../features/tenant/services/tenant-api.service';
 
+/**
+ * The page to open after logging in, from the guard's `redirectTo`: only a
+ * path inside the app (not another site, not the login page itself).
+ */
+export function safeRedirect(redirectTo: string | null | undefined): string | null {
+  if (!redirectTo || !redirectTo.startsWith('/') || redirectTo.startsWith('//') || redirectTo.startsWith('/\\')) {
+    return null;
+  }
+  return redirectTo === '/login' || redirectTo.startsWith('/login?') || redirectTo.startsWith('/login/') ? null : redirectTo;
+}
+
 @Injectable({providedIn: 'root'})
 export class AuthService {
   private http = inject(HttpClient);
@@ -83,7 +94,11 @@ export class AuthService {
     });
   }
 
-  loginWithForm(userId: string, password: string, tenantName?: string): void {
+  /**
+   * Logs in, then opens `redirectTo` (where the auth guard stopped the user)
+   * when it is a safe in-app path, else the tenant's dashboard or /dashboard.
+   */
+  loginWithForm(userId: string, password: string, tenantName?: string, redirectTo?: string | null): void {
     this._loading.set(true);
     this._error.set(null);
 
@@ -107,7 +122,12 @@ export class AuthService {
         next: () => {
           this.checkAuth(() => {
             if (this.isAuthenticated()) {
-              this.resolveLoginTenant(tenantName);
+              const target = safeRedirect(redirectTo);
+              if (target) {
+                void this.router.navigateByUrl(target);
+              } else {
+                this.resolveLoginTenant(tenantName);
+              }
             } else {
               this._error.set('Invalid credentials');
             }

@@ -1,4 +1,5 @@
 import {Component, inject, signal} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 import {FormsModule} from '@angular/forms';
 import {Card} from 'primeng/card';
 import {InputText} from 'primeng/inputtext';
@@ -105,11 +106,13 @@ import {AuthService} from '../../../core/services/auth.service';
 })
 export class LoginComponent {
   authService = inject(AuthService);
+  /** Where the auth guard stopped the user; opened after logging in. */
+  private readonly redirectTo = inject(ActivatedRoute).snapshot.queryParamMap.get('redirectTo');
   userId = signal('');
   password = signal('');
   tenantName = signal('');
 
   onLogin(): void {
-    this.authService.loginWithForm(this.userId(), this.password(), this.tenantName() || undefined);
+    this.authService.loginWithForm(this.userId(), this.password(), this.tenantName() || undefined, this.redirectTo);
   }
 }
