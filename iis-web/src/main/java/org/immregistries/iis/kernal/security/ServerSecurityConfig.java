@@ -9,6 +9,7 @@ import org.immregistries.iis.kernal.controllers.servlet.SoapDescriptionControlle
 import org.immregistries.iis.kernal.controllers.servlet.TenantController;
 import org.immregistries.iis.kernal.controllers.servlet.util.UrlTenantUtil;
 import org.immregistries.iis.kernal.enums.UserRole;
+import org.immregistries.iis.kernal.persisted.repository.UserAccessRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +17,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
@@ -43,6 +46,10 @@ public class ServerSecurityConfig {
 
 	@Autowired
 	private UrlTenantUtil urlTenantUtil;
+	@Autowired
+	private UserAccessUtil userAccessUtil;
+	@Autowired
+	private UserAccessRepository userAccessRepository;
 
 	/**
 	 * upgraded with AI, TODO verify
@@ -84,7 +91,7 @@ public class ServerSecurityConfig {
 						JwtSmartAuthController.REGISTER_CLIENT,
 						JwtSmartAuthController.TOKEN)
 						.permitAll()
-			// Everything else, the rest of /rest/** included, needs a session.
+			// Everything else, the rest of /rest/** included, needs a session (or Basic credentials on /rest).
 			.anyRequest().authenticated()
 		);
 
@@ -106,11 +113,20 @@ public class ServerSecurityConfig {
 		/*
 		 * formLogin installs LoginUrlAuthenticationEntryPoint globally, which would answer an
 		 * unauthenticated API call with a 302 to the login page. The REST API answers 401
-		 * instead, which the SPA treats as an ended session.
+		 * instead, which the SPA treats as an ended session. No WWW-Authenticate challenge is
+		 * sent, or browsers would show their own login prompt over the SPA: Basic clients send
+		 * their credentials up front (curl -u, Postman...).
 		 */
+		RequestMatcher restPaths = new AntPathRequestMatcher(IisRestPath.BasePath.REST_PATH + "/**");
+		HttpStatusEntryPoint restEntryPoint = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
 		http.exceptionHandling(exceptionHandling -> exceptionHandling.defaultAuthenticationEntryPointFor(
-			new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
-			new AntPathRequestMatcher(IisRestPath.BasePath.REST_PATH + "/**")));
+			restEntryPoint, restPaths));
+
+		// HTTP Basic, without a session, for API clients of /rest/** (see RestBasicAuthenticationFilter).
+		http.addFilterAt(new RestBasicAuthenticationFilter(
+				new ProviderManager(new RestBasicAuthenticationProvider(userAccessUtil, userAccessRepository)),
+				restEntryPoint, restPaths),
+			BasicAuthenticationFilter.class);
 
 		http.csrf(AbstractHttpConfigurer::disable);
 		return http.build();

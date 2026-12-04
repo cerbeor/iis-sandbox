@@ -2,6 +2,7 @@ package org.immregistries.iis.kernal.security;
 
 import org.immregistries.iis.kernal.Application;
 import org.immregistries.iis.kernal.persisted.repository.TenantRepository;
+import org.immregistries.iis.kernal.persisted.repository.UserAccessRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Who may call the REST API: ServerSecurityConfig requires a session everywhere under /rest,
  * except the SPA's session probe and the SOAP submissions, which authenticate inside the
- * message; RestTenantUrlFilter then only lets a user into their own tenants.
+ * message; RestTenantUrlFilter then only lets a user into their own tenants. API clients may use
+ * HTTP Basic instead of a session (RestBasicAuthenticationFilter).
  */
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = {Application.class}, properties =
@@ -51,6 +53,8 @@ class RestApiAccessIT {
 
 	@Autowired
 	private TenantRepository tenantRepository;
+	@Autowired
+	private UserAccessRepository userAccessRepository;
 
 	@LocalServerPort
 	private int port;
@@ -88,6 +92,12 @@ class RestApiAccessIT {
 		if (sessionCookie != null) {
 			headers.add(HttpHeaders.COOKIE, sessionCookie);
 		}
+		return restTemplate.exchange(url(path), HttpMethod.GET, new HttpEntity<>(headers), String.class);
+	}
+
+	private ResponseEntity<String> getWithBasic(String path, String username, String password) {
+		HttpHeaders headers = new HttpHeaders();
+		headers.setBasicAuth(username, password);
 		return restTemplate.exchange(url(path), HttpMethod.GET, new HttpEntity<>(headers), String.class);
 	}
 
@@ -158,5 +168,43 @@ class RestApiAccessIT {
 
 		String other = login("other-user", "OtherUserPass1");
 		assertEquals(HttpStatus.FORBIDDEN, get("/rest/tenant/admin-owned/message", other).getStatusCode());
+	}
+
+	@Test
+	void basicCredentialsReachTheRestApiWithoutOpeningASession() {
+		ResponseEntity<String> response = getWithBasic("/rest/tenant", "bootstrapadmin", "Sup3rSecretAdmin");
+
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		List<String> cookies = response.getHeaders().getOrEmpty(HttpHeaders.SET_COOKIE);
+		assertTrue(cookies.stream().noneMatch(cookie -> cookie.startsWith("JSESSIONID=")), cookies.toString());
+	}
+
+	@Test
+	void wrongBasicCredentialsAreRejectedWith401WithoutABrowserChallenge() {
+		ResponseEntity<String> response = getWithBasic("/rest/tenant", "bootstrapadmin", "wrong-password");
+
+		assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+		assertNull(response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE),
+			"a WWW-Authenticate challenge would make browsers prompt over the SPA");
+	}
+
+	@Test
+	void basicCredentialsOfAnUnknownUserNeitherAuthenticateNorRegisterIt() {
+		assertEquals(HttpStatus.UNAUTHORIZED,
+			getWithBasic("/rest/tenant", "never-seen-basic-user", "SomePassword1").getStatusCode());
+		assertTrue(userAccessRepository.findByAccessName("never-seen-basic-user").isEmpty());
+	}
+
+	@Test
+	void basicUsersCanOnlyReachTheirOwnTenants() {
+		String admin = login();
+		assertEquals(HttpStatus.OK, get("/rest/tenant/admin-basic-owned/message", admin).getStatusCode());
+		assertEquals(HttpStatus.OK, postJson("/rest/admin/users", admin,
+			"{\"accessName\":\"basic-other\",\"password\":\"BasicOtherPass1\"}").getStatusCode());
+
+		assertEquals(HttpStatus.OK,
+			getWithBasic("/rest/tenant/admin-basic-owned/message", "bootstrapadmin", "Sup3rSecretAdmin").getStatusCode());
+		assertEquals(HttpStatus.FORBIDDEN,
+			getWithBasic("/rest/tenant/admin-basic-owned/message", "basic-other", "BasicOtherPass1").getStatusCode());
 	}
 }
