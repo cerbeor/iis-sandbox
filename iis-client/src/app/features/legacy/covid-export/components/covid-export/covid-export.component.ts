@@ -30,16 +30,16 @@ import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
           <div class="field-row">
             <div class="field">
               <label for="startDate">Start Date</label>
-              <p-datepicker id="startDate" [(ngModel)]="startDate" dateFormat="mm/dd/yy" [showIcon]="true" />
+              <p-datepicker id="startDate" [(ngModel)]="startDate" dateFormat="mm/dd/yy" [showTime]="true" [showSeconds]="true" hourFormat="24" [showIcon]="true" />
             </div>
             <div class="field">
               <label for="endDate">End Date</label>
-              <p-datepicker id="endDate" [(ngModel)]="endDate" dateFormat="mm/dd/yy" [showIcon]="true" />
+              <p-datepicker id="endDate" [(ngModel)]="endDate" dateFormat="mm/dd/yy" [showTime]="true" [showSeconds]="true" hourFormat="24" [showIcon]="true" />
             </div>
           </div>
           <div class="field">
             <label for="cvxCodes">CVX Codes (comma-separated)</label>
-            <input pInputText id="cvxCodes" [(ngModel)]="cvxCodes" placeholder="208,207,210,212,213" />
+            <input pInputText id="cvxCodes" [(ngModel)]="cvxCodes" placeholder="208,207,210,211,212,213" />
           </div>
           <div class="checkbox-field">
             <p-checkbox [(ngModel)]="includePhi" [binary]="true" inputId="includePhi" />
@@ -91,15 +91,19 @@ import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
 export class CovidExportComponent {
   private api = inject(CovidExportApiService);
 
-  startDate = signal<Date | null>(null);
-  endDate = signal<Date | null>(null);
-  cvxCodes = signal('208,207,210,212,213');
-  includePhi = signal(false);
+  startDate = signal<Date | null>(defaultStartDate());
+  endDate = signal<Date | null>(new Date());
+  cvxCodes = signal('208,207,210,211,212,213');
+  includePhi = signal(true);
   response = signal<string | null>(null);
   error = signal<string | null>(null);
   exporting = signal(false);
 
   onExport(): void {
+    if (!this.startDate() || !this.endDate()) {
+      this.error.set('Start and end dates are required');
+      return;
+    }
     this.exporting.set(true);
     this.error.set(null);
     this.response.set(null);
@@ -122,10 +126,10 @@ export class CovidExportComponent {
   }
 
   onReset(): void {
-    this.startDate.set(null);
-    this.endDate.set(null);
-    this.cvxCodes.set('208,207,210,212,213');
-    this.includePhi.set(false);
+    this.startDate.set(defaultStartDate());
+    this.endDate.set(new Date());
+    this.cvxCodes.set('208,207,210,211,212,213');
+    this.includePhi.set(true);
     this.response.set(null);
     this.error.set(null);
   }
@@ -148,9 +152,16 @@ export class CovidExportComponent {
 
   private formatDate(date: Date | null): string {
     if (!date) return '';
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    const y = date.getFullYear();
-    return `${m}/${d}/${y} 00:00:00`;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} `
+      + `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
+}
+
+/** Yesterday at 00:00:00, matching the legacy form's default start date. */
+function defaultStartDate(): Date {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  date.setHours(0, 0, 0, 0);
+  return date;
 }

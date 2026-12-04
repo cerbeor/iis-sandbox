@@ -216,7 +216,7 @@ import {Card} from "primeng/card";
             </p-tabpanel>
 
             <p-tabpanel value="6">
-              <app-patient-fhir-links [patientId]="patient()!.patientId" />
+              <app-patient-fhir-links [patientId]="patient()!.patientId" [isGolden]="!asNonGolden()" />
             </p-tabpanel>
           </p-tabpanels>
         </p-tabs>

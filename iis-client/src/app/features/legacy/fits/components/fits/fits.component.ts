@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Button} from 'primeng/button';
 import {Card} from 'primeng/card';
@@ -99,6 +99,31 @@ import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
           </p-card>
         }
 
+        @if (forecastCodeRows().length) {
+          <p-card header="Forecast Codes Map" styleClass="mt-4">
+            <p-table [value]="forecastCodeRows()" [tableStyle]="{'min-width': '30rem'}">
+              <ng-template #header>
+                <tr>
+                  <th>Value Received</th>
+                  <th>Count</th>
+                  <th>Vaccine Groups</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-row>
+                <tr [class.received]="row.count > 0">
+                  <td>{{ row.code }}</td>
+                  <td>{{ row.count }}</td>
+                  <td>
+                    @for (group of row.groups; track group) {
+                      <div>{{ group }}</div>
+                    }
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-card>
+        }
+
         @if (result()!.vaccineGroupCounts.length) {
           <p-card header="Vaccine Groups Represented" styleClass="mt-4">
             <p-table [value]="result()!.vaccineGroupCounts" [tableStyle]="{'min-width': '20rem'}">
@@ -146,6 +171,7 @@ import {CodeEditorComponent} from '@cerbeor/sandbox-ui/ui';
       label { font-size: 0.875rem; font-weight: 500; }
     }
     .actions { display: flex; gap: 0.5rem; }
+    tr.received > td { background: var(--p-green-100); }
     .mono { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.8rem; }
     .mb-4 { margin-bottom: 1rem; }
     .mt-4 { margin-top: 1rem; }
@@ -162,6 +188,15 @@ export class FitsComponent implements OnInit {
   result = signal<FitsInspectResult | null>(null);
   error = signal<string | null>(null);
   inspecting = signal(false);
+
+  /** Family mapping as table rows, numeric CVX codes first in numeric order, like the legacy page. */
+  forecastCodeRows = computed(() => {
+    const mapping = this.result()?.familyMapping ?? {};
+    return Object.entries(mapping)
+      .filter(([, entries]) => entries.length > 0)
+      .map(([code, entries]) => ({code, count: entries[0].count, groups: entries.map((e) => e.label)}))
+      .sort((a, b) => compareCodes(a.code, b.code));
+  });
 
   ngOnInit(): void {
     this.api.getExamples().subscribe({
@@ -238,4 +273,13 @@ export class FitsComponent implements OnInit {
   copyToClipboard(text: string): void {
     navigator.clipboard.writeText(text);
   }
+}
+
+function compareCodes(a: string, b: string): number {
+  const na = Number.parseInt(a, 10) === Number(a) ? Number(a) : 0;
+  const nb = Number.parseInt(b, 10) === Number(b) ? Number(b) : 0;
+  if (na === 0 && nb === 0) return a.localeCompare(b);
+  if (na === 0) return 1;
+  if (nb === 0) return -1;
+  return na - nb;
 }

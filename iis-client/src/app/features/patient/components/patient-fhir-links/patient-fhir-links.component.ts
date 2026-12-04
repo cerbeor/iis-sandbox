@@ -46,6 +46,7 @@ export class PatientFhirLinksComponent {
   private tenantContext = inject(TenantContextService);
 
   patientId = input.required<string>();
+  isGolden = input(true);
 
   links = computed(() => {
     const tenant = this.tenantContext.tenantName();
@@ -57,7 +58,10 @@ export class PatientFhirLinksComponent {
       {label: 'International Patient Summary', url: `${base}/Patient/${id}/$summary`},
       {label: 'All Immunizations', url: `${base}/Immunization?patient:mdm=Patient/${id}`},
       {label: 'All Observations', url: `${base}/Observation?patient:mdm=Patient/${id}`},
-      {label: 'Related Patient Records', url: `${base}/$mdm-query-links?goldenResourceId=${id}`},
+      {
+        label: 'Related Patient Records',
+        url: `${base}/$mdm-query-links?${this.isGolden() ? 'goldenResourceId' : 'resourceId'}=${id}`,
+      },
     ];
   });
 }

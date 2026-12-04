@@ -155,7 +155,7 @@ import {REST_ENDPOINT_GROUPS} from './models/rest-endpoint.model';
         This sandbox uses HAPIFHIR JPA Server framework as an end layer to store records, using an experimental mapping layer to use inherited Hl7v2 based functionalities, current version of HAPIFHIR is a <a href="https://github.com/cerbeor/hapi-fhir-Subscription-custom">modded</a> 6.8.3
         </p-fieldset>
         <p-fieldset legend="Multitenancy">
-        Tenants allow separate testing environments, using different Flavors and different partitions of FHIR Server,	Base URLs are formatted as <a href="fhirMetadataLink()"  target="_blank">/iis/fhir/&#123;tenantName&#125;</a>
+        Tenants allow separate testing environments, using different Flavors and different partitions of FHIR Server,	Base URLs are formatted as <a [href]="fhirMetadataLink()"  target="_blank">/iis/fhir/&#123;tenantName&#125;</a>
         </p-fieldset>
         <p-fieldset legend="Record's Matching:">
         Matching resources using <a href="https://github.com/immregistries/mismo-match"  target="_blank">MISMO</a> for Patients (Activated with a Flavor), <a href="https://github.com/usnistgov/vaccination_deduplication"  target="_blank">vaccination_deduplication</a> for Immunizations
