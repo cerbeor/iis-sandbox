@@ -25,7 +25,7 @@ import java.io.PrintWriter;
 
 @RestController
 @RequestMapping({ IisRestPath.BasePath.REST_PATH + "/soap", IisRestPath.REST_TENANT_PATH + "/soap",
-		"/tenant/{tenantName}/soap" })
+		"/tenant/{tenantName}/soap", "/soap" })
 public class SoapRestController {
 
 	@Autowired
