@@ -73,6 +73,7 @@ public final class IisRestPath {
 		public static final String EMAIL_KEY = "email";
 		public static final String ENABLED_KEY = "enabled";
 		public static final String ROLES_KEY = "roles";
+		public static final String SOAP_KEY = "soap";
 	}
 
 	public enum RestKey {
@@ -110,7 +111,8 @@ public final class IisRestPath {
 		LAB_CONVERTER(Key.LAB_CONVERTER_KEY),
 		VCI_DEMO(Key.VCI_DEMO_KEY),
 		VXU_DOWNLOAD(Key.VXU_DOWNLOAD_KEY),
-		COVID_EXPORT(Key.COVID_EXPORT_KEY);
+		COVID_EXPORT(Key.COVID_EXPORT_KEY),
+		SOAP(Key.SOAP_KEY);
 
 		private final String key;
 
@@ -169,5 +171,6 @@ public final class IisRestPath {
 		public static final String EMAIL_PATH = "/" + Key.EMAIL_KEY;
 		public static final String ENABLED_PATH = "/" + Key.ENABLED_KEY;
 		public static final String ROLES_PATH = "/" + Key.ROLES_KEY;
+		public static final String SOAP_PATH = "/" + Key.SOAP_KEY;
 	}
 }

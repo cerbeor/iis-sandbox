@@ -3,6 +3,7 @@ package org.immregistries.iis.kernal.controllers.servlet;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.immregistries.iis.kernal.controllers.IisRestPath;
 import org.immregistries.iis.kernal.controllers.servlet.util.UiUtil;
 import org.immregistries.iis.kernal.controllers.servlet.util.UrlTenantUtil;
 import org.immregistries.iis.kernal.persisted.entities.Tenant;
@@ -30,7 +31,7 @@ public class SoapDescriptionController {
 	@Autowired
 	private RequestTenantUtil requestTenantUtil;
 
-	public static final String SOAP_BASE_PATH = "/soap";
+	public static final String SOAP_BASE_PATH = IisRestPath.BasePath.SOAP_PATH;
 
 	@GetMapping
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -59,7 +60,7 @@ public class SoapDescriptionController {
 				out.println("</p>");
 				out.println("<h2>Usage Instructions</h2>");
 				out.println("<h3>WSDL</h3>");
-				out.println("<p><a href=\"" + urlTenantUtil.tenantifyPathWithContextPath(tenant, "soap")
+				out.println("<p><a href=\"" + urlTenantUtil.tenantifyPathWithContextPath(tenant, IisRestPath.Key.SOAP_KEY)
 						+ "\">See WSDL</a></p>");
 				out.println("<h3>Authentication</h3>");
 				out.println(

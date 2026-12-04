@@ -105,7 +105,7 @@ public class HomeController {
 						+ "\">Conversion messaging </a>: Experimental endpoint for FHIR messaging with messages converted from HL7v2</li>");
 
 			}
-			out.println("      <li><a href=\"" + urlTenantUtil.tenantifyPathWithContextPath(tenant, "soap")
+			out.println("      <li><a href=\"" + urlTenantUtil.tenantifyPathWithContextPath(tenant, IisRestPath.Key.SOAP_KEY)
 					+ "\">CDC WSDL</a>: HL7 realtime interfacing using CDC WSDL</li>");
 			if (fhirContext.getVersion().getVersion().equals(FhirVersionEnum.R5)) {
 				out.println(

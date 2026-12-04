@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import org.hl7.fhir.instance.model.api.IAnyResource;
 import org.immregistries.iis.kernal.SoftwareVersion;
+import org.immregistries.iis.kernal.controllers.IisRestPath;
 import org.immregistries.iis.kernal.controllers.servlet.PatientController;
 import org.immregistries.iis.kernal.controllers.servlet.PopController;
 import org.immregistries.iis.kernal.controllers.servlet.TenantController;
@@ -84,7 +85,7 @@ public class UiUtil {
 		}
 		// out.println("<a href=\"subscription\" class=\"w3-bar-item
 		// w3-button\">Subscriptions</a>");
-		out.println("<a href=\"" + urlTenantUtil.tenantifyPathWithContextPath(tenant, "soap")
+		out.println("<a href=\"" + urlTenantUtil.tenantifyPathWithContextPath(tenant, IisRestPath.Key.SOAP_KEY)
 				+ "\" class=\"w3-bar-item w3-button\">CDC WSDL</a>");
 		if (authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
 			out.println("<a class='w3-bar-item w3-button w3-right' href=\"" + deployedUrlService.getContextPath()

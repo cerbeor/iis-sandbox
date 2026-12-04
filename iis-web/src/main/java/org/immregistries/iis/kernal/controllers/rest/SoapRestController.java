@@ -24,8 +24,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 @RestController
-@RequestMapping({ IisRestPath.BasePath.REST_PATH + "/soap", IisRestPath.REST_TENANT_PATH + "/soap",
-		"/tenant/{tenantName}/soap", "/soap" })
+@RequestMapping({ IisRestPath.BasePath.REST_PATH + IisRestPath.BasePath.SOAP_PATH,
+		IisRestPath.REST_TENANT_PATH + IisRestPath.BasePath.SOAP_PATH,
+		"/tenant/{tenantName}" + IisRestPath.BasePath.SOAP_PATH, IisRestPath.BasePath.SOAP_PATH })
 public class SoapRestController {
 
 	@Autowired
