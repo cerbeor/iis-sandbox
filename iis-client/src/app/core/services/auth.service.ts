@@ -74,6 +74,17 @@ export class AuthService {
     return this._authCheck$.pipe(map(() => undefined));
   }
 
+  /**
+   * Asks the API about the current session without touching the cached state.
+   * Skipped until the first check has finished, which `ensureLoaded` does.
+   */
+  probeSession(): Observable<void> {
+    if (!this._loaded()) {
+      return of(undefined);
+    }
+    return this.http.get<AuthInfo>(`${environment.apiBaseUrl}/rest/authentication`).pipe(map(() => undefined));
+  }
+
   checkAuth(onSuccess?: () => void): void {
     this._loading.set(true);
     this._authCheck$ = null;

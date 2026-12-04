@@ -1,6 +1,7 @@
 import {Routes} from '@angular/router';
 import {adminGuard} from './core/guards/admin.guard';
 import {authGuard} from '@cerbeor/sandbox-ui/core';
+import {sessionGuard} from './core/guards/session.guard';
 import {tenantGuard} from './core/guards/tenant.guard';
 import {MainLayoutComponent} from './shared/layout/main-layout/main-layout.component';
 
@@ -12,7 +13,9 @@ export const routes: Routes = [
   {
     path: '',
     component: MainLayoutComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, sessionGuard],
+    // Re-run the guards on every navigation, not only when entering the layout.
+    runGuardsAndResolvers: 'always',
     children: [
       {
         path: 'dashboard',
