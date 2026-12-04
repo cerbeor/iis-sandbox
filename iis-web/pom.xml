@@ -18,6 +18,7 @@
     <properties>
         <!-- Default fallback is standard JAR -->
         <packaging.type>jar</packaging.type>
+        <lombok.version>1.18.46</lombok.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -27,7 +28,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.46</version>
+            <version>${lombok.version}</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
@@ -161,6 +162,16 @@
                 <version>3.8.1</version>
                 <configuration>
                     <release>11</release>
+                    <!-- Declared explicitly: since JDK 23, javac no longer runs annotation processors
+                         it merely finds on the classpath, so Lombok would be skipped (for instance
+                         when building with the JDK bundled with IntelliJ). -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
             <plugin>
