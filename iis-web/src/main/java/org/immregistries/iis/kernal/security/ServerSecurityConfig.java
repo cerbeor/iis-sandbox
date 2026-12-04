@@ -69,21 +69,22 @@ public class ServerSecurityConfig {
 						.permitAll() // ShLinks
 			.requestMatchers(LOGIN_FORM_PATH, "/oauth2/**", LOGIN_PATH)
 			.permitAll()
-			// User management. MUST stay ahead of the blanket REST_PATH permitAll below:
-			// the authorization manager returns on the first matching pattern.
+			// Session probe of the SPA: must answer whether signed in or not.
+			.requestMatchers(HttpMethod.GET, IisRestPath.BasePath.REST_PATH + IisRestPath.BasePath.AUTHENTICATION_PATH)
+			.permitAll()
+			// CDC WSDL submissions carry their own credentials inside the SOAP message.
+			.requestMatchers(HttpMethod.POST, soapSubmissionPaths())
+			.permitAll()
 			.requestMatchers(IisRestPath.REST_ADMIN_PATH + "/**")
 			.hasRole(UserRole.ADMIN.name())
-			.requestMatchers(IisRestPath.REST_USER_PATH + "/**")
-			.authenticated()
 						// API AUTHORIZATION AND AUTHENTICATION SEPARATED
 					.requestMatchers(FHIR_SERVER_PATH_EXTENSION + "/**",
 						SoapDescriptionController.SOAP_BASE_PATH,
-						IisRestPath.BasePath.FHIR_MESSAGING_PATH + SoapDescriptionController.SOAP_BASE_PATH,
 						JwtSmartAuthController.WELL_KNOWN_SMART_CONFIGURATION,
 						JwtSmartAuthController.REGISTER_CLIENT,
-						JwtSmartAuthController.TOKEN,
-						IisRestPath.BasePath.REST_PATH + "/**")
+						JwtSmartAuthController.TOKEN)
 						.permitAll()
+			// Everything else, the rest of /rest/** included, needs a session.
 			.anyRequest().authenticated()
 		);
 
@@ -104,9 +105,8 @@ public class ServerSecurityConfig {
 
 		/*
 		 * formLogin installs LoginUrlAuthenticationEntryPoint globally, which would answer an
-		 * unauthenticated API call with a 302 to the login page. Everything else under
-		 * /rest/** is permitAll and never reaches an entry point, so this only affects the
-		 * user management endpoints.
+		 * unauthenticated API call with a 302 to the login page. The REST API answers 401
+		 * instead, which the SPA treats as an ended session.
 		 */
 		http.exceptionHandling(exceptionHandling -> exceptionHandling.defaultAuthenticationEntryPointFor(
 			new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
@@ -126,6 +126,25 @@ public class ServerSecurityConfig {
 	@Bean
 	public RequestCache requestCache(HttpSecurity http) {
 		return new HttpSessionRequestCache();
+	}
+
+	/**
+	 * The SOAP submission endpoints, with or without a tenant and under /rest or not, plus the
+	 * FHIR messaging variant: their callers authenticate inside the message, not with a session.
+	 */
+	private String[] soapSubmissionPaths() {
+		String soap = IisRestPath.BasePath.SOAP_PATH;
+		String fhirMessagingSoap = IisRestPath.BasePath.FHIR_MESSAGING_PATH + soap;
+		String rest = IisRestPath.BasePath.REST_PATH;
+		return new String[]{
+			soap,
+			urlTenantUtil.securityConfigUrl(soap),
+			rest + soap,
+			rest + urlTenantUtil.securityConfigUrl(soap),
+			urlTenantUtil.securityConfigUrl(fhirMessagingSoap),
+			rest + fhirMessagingSoap,
+			rest + urlTenantUtil.securityConfigUrl(fhirMessagingSoap),
+		};
 	}
 
 	private void addTenantifiedRequestMatcher(List<RequestMatcher> matchers, String pathSuffix) {

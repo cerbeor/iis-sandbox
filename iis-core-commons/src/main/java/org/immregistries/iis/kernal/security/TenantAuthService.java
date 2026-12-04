@@ -84,6 +84,12 @@ public class TenantAuthService {
 		if (StringUtils.isBlank(facilityName)) {
 			throw new AuthenticationException();
 		}
+		/*
+		 * Without a user, an unknown tenant would be registered with no owner
+		 */
+		if (userAccess == null) {
+			throw new AuthenticationException("No authenticated user to access tenant " + facilityName);
+		}
 		facilityName = URLEncoder.encode(facilityName, StandardCharsets.UTF_8);
 		if (facilityName.startsWith(UserAccessUtil.GITHUB_PREFIX)) { // TODO rethink
 			if (!userAccess.getAccessName().startsWith(UserAccessUtil.GITHUB_PREFIX)) {
@@ -114,6 +120,9 @@ public class TenantAuthService {
 
 
 	public Tenant authenticateTenant(UserAccess userAccess, int tenantId) {
+		if (userAccess == null) {
+			throw new AuthenticationException("No authenticated user to access tenant " + tenantId);
+		}
 		Tenant tenant = null;
 		Optional<Tenant> optional = tenantRepository.findById(tenantId);
 		if (optional.get().getUserAccess().getUserAccessId() == userAccess.getUserAccessId()) {
