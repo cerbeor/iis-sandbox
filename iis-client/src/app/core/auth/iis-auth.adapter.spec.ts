@@ -4,7 +4,6 @@ import {TestBed} from '@angular/core/testing';
 import {Router} from '@angular/router';
 import {firstValueFrom, of, throwError} from 'rxjs';
 import {AuthService} from '../services/auth.service';
-import {TenantContextService} from '../services/tenant-context.service';
 import {IIS_ERROR_TOAST, IisAuthAdapter} from './iis-auth.adapter';
 
 function setup(auth: Partial<Record<keyof AuthService, unknown>> = {}) {
@@ -13,9 +12,10 @@ function setup(auth: Partial<Record<keyof AuthService, unknown>> = {}) {
     isAuthenticated: signal(true),
     username: signal('tester'),
     logout: jasmine.createSpy('logout'),
+    markSignedOut: jasmine.createSpy('markSignedOut'),
     ...auth,
   };
-  const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+  const router = jasmine.createSpyObj<Router>('Router', ['navigate'], {url: '/dashboard'});
   router.navigate.and.resolveTo(true);
   TestBed.configureTestingModule({
     providers: [
@@ -24,8 +24,7 @@ function setup(auth: Partial<Record<keyof AuthService, unknown>> = {}) {
       {provide: Router, useValue: router},
     ],
   });
-  const tenantContext = TestBed.inject(TenantContextService);
-  return {adapter: TestBed.inject(IisAuthAdapter), authService, router, tenantContext};
+  return {adapter: TestBed.inject(IisAuthAdapter), authService, router};
 }
 
 describe('IisAuthAdapter', () => {
@@ -48,14 +47,23 @@ describe('IisAuthAdapter', () => {
     expect(adapter.decorateRequest(new HttpRequest('GET', 'https://example.org/fhir')).withCredentials).toBeFalse();
   });
 
-  it('clears the tenant and goes to the login page when the session ends', () => {
-    const {adapter, router, tenantContext} = setup();
-    tenantContext.setTenant({orgId: 1, organizationName: 'acme'});
+  it('forgets the session and sends the user to log in again, then back where they were', () => {
+    const {adapter, authService, router} = setup();
+    (Object.getOwnPropertyDescriptor(router, 'url')!.get as jasmine.Spy).and.returnValue('/t/acme/patients?search=ada');
 
     adapter.sessionExpired();
 
-    expect(tenantContext.hasTenant()).toBeFalse();
-    expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    expect(authService.markSignedOut).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], {queryParams: {redirectTo: '/t/acme/patients?search=ada'}});
+  });
+
+  it('adds no redirectTo when the session ends on the login page itself', () => {
+    const {adapter, router} = setup();
+    (Object.getOwnPropertyDescriptor(router, 'url')!.get as jasmine.Spy).and.returnValue('/login?redirectTo=%2Fdashboard');
+
+    adapter.sessionExpired();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], {});
   });
 
   it('exposes the username and logs out through AuthService', () => {

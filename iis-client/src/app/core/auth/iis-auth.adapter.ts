@@ -3,14 +3,12 @@ import {inject, Injectable} from '@angular/core';
 import {Router} from '@angular/router';
 import {AuthAdapter, ErrorToastOptions} from '@cerbeor/sandbox-ui/core';
 import {catchError, map, Observable, of} from 'rxjs';
-import {AuthService} from '../services/auth.service';
-import {TenantContextService} from '../services/tenant-context.service';
+import {AuthService, safeRedirect} from '../services/auth.service';
 
 /** IIS's auth for the shared library: a cookie session checked by AuthService. */
 @Injectable()
 export class IisAuthAdapter implements AuthAdapter {
   private readonly auth = inject(AuthService);
-  private readonly tenantContext = inject(TenantContextService);
   private readonly router = inject(Router);
 
   readonly username = this.auth.username;
@@ -32,9 +30,11 @@ export class IisAuthAdapter implements AuthAdapter {
     this.auth.logout();
   }
 
+  /** Back to the login page, which brings the user back here once signed in again. */
   sessionExpired(): void {
-    this.tenantContext.clearTenant();
-    void this.router.navigate(['/login']);
+    this.auth.markSignedOut();
+    const redirectTo = safeRedirect(this.router.url);
+    void this.router.navigate(['/login'], redirectTo ? {queryParams: {redirectTo}} : {});
   }
 }
 

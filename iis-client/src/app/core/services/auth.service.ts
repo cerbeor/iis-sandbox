@@ -18,6 +18,11 @@ export function safeRedirect(redirectTo: string | null | undefined): string | nu
   return redirectTo === '/login' || redirectTo.startsWith('/login?') || redirectTo.startsWith('/login/') ? null : redirectTo;
 }
 
+/** Spring Security answers an anonymous session as authenticated "anonymousUser". */
+function isSignedIn(auth: AuthInfo | null): boolean {
+  return auth?.authenticated === true && auth?.name !== 'anonymousUser';
+}
+
 @Injectable({providedIn: 'root'})
 export class AuthService {
   private http = inject(HttpClient);
@@ -34,10 +39,7 @@ export class AuthService {
   readonly auth = this._auth.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
-  readonly isAuthenticated = computed(() => {
-    const auth = this._auth();
-    return auth?.authenticated === true && auth?.name !== 'anonymousUser';
-  });
+  readonly isAuthenticated = computed(() => isSignedIn(this._auth()));
   readonly username = computed(() => {
     const name = this._auth()?.name;
     return name === 'anonymousUser' ? '' : (name ?? '');
@@ -75,14 +77,32 @@ export class AuthService {
   }
 
   /**
-   * Asks the API about the current session without touching the cached state.
+   * Asks the API whether the session is still alive, and emits false when the
+   * server now sees an anonymous user, after recording the user as signed out.
    * Skipped until the first check has finished, which `ensureLoaded` does.
+   * Errors are passed on untouched: they say nothing about the session.
    */
-  probeSession(): Observable<void> {
+  probeSession(): Observable<boolean> {
     if (!this._loaded()) {
-      return of(undefined);
+      return of(true);
     }
-    return this.http.get<AuthInfo>(`${environment.apiBaseUrl}/rest/authentication`).pipe(map(() => undefined));
+    return this.http.get<AuthInfo>(`${environment.apiBaseUrl}/rest/authentication`).pipe(
+      map((auth) => isSignedIn(auth)),
+      tap((signedIn) => {
+        if (!signedIn) {
+          this.markSignedOut();
+        }
+      }),
+    );
+  }
+
+  /**
+   * Forgets the session after the server ended it, so the guards do not let
+   * the user through on the stale state.
+   */
+  markSignedOut(): void {
+    this._auth.set(null);
+    this.tenantContext.clearTenant();
   }
 
   checkAuth(onSuccess?: () => void): void {
