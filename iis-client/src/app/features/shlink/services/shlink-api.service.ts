@@ -34,6 +34,14 @@ export class ShLinkApiService {
     return `${environment.apiBaseUrl}/rest/tenant/${this.tenantContext.tenantName()}/sh-link`;
   }
 
+  /**
+   * The public keys verifiers use to check the cards' signatures: the JWKS
+   * published under the cards' issuer, `<base>/tenant/<tenantName>`.
+   */
+  publicKeysUrl(): string {
+    return `${environment.apiBaseUrl}/tenant/${this.tenantContext.tenantName()}/.well-known/jwks.json`;
+  }
+
   generate(request: ShLinkGenerateRequest): Observable<string> {
     const params = new HttpParams()
       .set('patientId', request.patientId)

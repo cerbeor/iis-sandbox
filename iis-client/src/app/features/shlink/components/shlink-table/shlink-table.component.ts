@@ -1,5 +1,6 @@
 import {Component, inject, input, OnInit, signal} from '@angular/core';
-import {Button} from 'primeng/button';
+import {Button, ButtonDirective, ButtonIcon, ButtonLabel} from 'primeng/button';
+import {Tooltip} from 'primeng/tooltip';
 import {TableModule} from 'primeng/table';
 import {Tag} from 'primeng/tag';
 import {ConfirmDialog} from 'primeng/confirmdialog';
@@ -12,13 +13,22 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 @Component({
   selector: 'app-shlink-table',
   standalone: true,
-  imports: [Button, TableModule, Tag, ConfirmDialog, Dialog, LoadingSpinnerComponent, DateFormatPipe, QrCodeCardComponent],
+  imports: [Button, ButtonDirective, ButtonIcon, ButtonLabel, Tooltip, TableModule, Tag, ConfirmDialog, Dialog, LoadingSpinnerComponent, DateFormatPipe, QrCodeCardComponent],
   providers: [ConfirmationService],
   template: `
     @if (loading()) {
       <sui-loading-spinner />
     } @else {
       <p-table [value]="shLinks()" [paginator]="true" [rows]="10" [rowHover]="true" styleClass="p-datatable-sm">
+        <ng-template #caption>
+          <div class="table-caption">
+            <a pButton [href]="publicKeysUrl" target="_blank" rel="noopener" [text]="true" size="small"
+               pTooltip="Keys verifiers use to check the cards' signatures (JWKS)">
+              <i class="pi pi-key" pButtonIcon></i>
+              <span pButtonLabel>Public keys</span>
+            </a>
+          </div>
+        </ng-template>
         <ng-template #header>
           <tr>
             <th style="width: 60px">ID</th>
@@ -70,6 +80,9 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
             [exp]="selectedLink()?.exp"
             [createdAt]="selectedLink()?.createdAt"
           ></sui-qr-code-card>
+          <a [href]="publicKeysUrl" target="_blank" rel="noopener" class="public-keys-link">
+            <i class="pi pi-key"></i> Public keys to verify the signature (JWKS)
+          </a>
         </div>
       }
     </p-dialog>
@@ -77,6 +90,16 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
     <p-confirmDialog />
   `,
   styles: `
+    .table-caption {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .public-keys-link {
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
     .qr-view {
       display: flex;
       flex-direction: column;
@@ -92,6 +115,7 @@ export class ShLinkTableComponent implements OnInit {
   patientId = input<string | undefined>();
   showPatientColumn = input(true);
 
+  readonly publicKeysUrl = this.shLinkApi.publicKeysUrl();
   shLinks = signal<ShLinkGenerated[]>([]);
   loading = signal(false);
   selectedLink = signal<ShLinkGenerated | null>(null);

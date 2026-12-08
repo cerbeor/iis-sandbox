@@ -24,6 +24,11 @@
     "secure": false,
     "changeOrigin": true
   },
+  "/iis/tenant": {
+    "target": "http://localhost:8082",
+    "secure": false,
+    "changeOrigin": true
+  },
   "/iis/fhir": {
     "target": "http://localhost:8082",
     "secure": false,
