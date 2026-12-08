@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -42,6 +43,23 @@ public class GlobalExceptionHandler {
      * @param request the current web request (unused but allows future extension)
      * @return a {@link ResponseEntity} containing a structured error response
      */
+    /**
+     * A controller that throws {@link ResponseStatusException} chose the status (404, 400...):
+     * keep it, with the same payload as any other error.
+     */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatusException(ResponseStatusException ex, WebRequest request) {
+        String traceId = UUID.randomUUID().toString();
+        logger.warn("REST controller answered {} (traceId {}): {}", ex.getStatusCode(), traceId, ex.getReason());
+        ErrorResponse body = new ErrorResponse(
+                ex.getStatusCode().value(),
+                ex.getReason() != null ? ex.getReason() : ex.getMessage(),
+                ex.getClass().getSimpleName(),
+                Instant.now().toString(),
+                traceId);
+        return new ResponseEntity<>(body, ex.getStatusCode());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex, WebRequest request) {
         // Log the full stack trace for diagnostics.

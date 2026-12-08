@@ -3,6 +3,9 @@ package org.immregistries.iis.kernal.security;
 import org.immregistries.iis.kernal.Application;
 import org.immregistries.iis.kernal.persisted.repository.TenantRepository;
 import org.immregistries.iis.kernal.persisted.repository.UserAccessRepository;
+import org.immregistries.iis.kernal.services.KeyStoreService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +58,8 @@ class RestApiAccessIT {
 	private TenantRepository tenantRepository;
 	@Autowired
 	private UserAccessRepository userAccessRepository;
+	@Autowired
+	private KeyStoreService keyStoreService;
 
 	@LocalServerPort
 	private int port;
@@ -206,5 +211,34 @@ class RestApiAccessIT {
 			getWithBasic("/rest/tenant/admin-basic-owned/message", "bootstrapadmin", "Sup3rSecretAdmin").getStatusCode());
 		assertEquals(HttpStatus.FORBIDDEN,
 			getWithBasic("/rest/tenant/admin-basic-owned/message", "basic-other", "BasicOtherPass1").getStatusCode());
+	}
+
+	/**
+	 * Verifiers of a Smart Health Card fetch its issuer's keys anonymously: the issuer is the
+	 * tenant, and its keys are those of the tenant's owner.
+	 */
+	@Test
+	void tenantJwksListsTheOwnersPublicKeysToAnonymousVerifiers() throws Exception {
+		String admin = login();
+		assertEquals(HttpStatus.OK, get("/rest/tenant/jwks-tenant/message", admin).getStatusCode());
+		keyStoreService.getIisSigningKeyOrCreate(null,
+			userAccessRepository.findByAccessName("bootstrapadmin").orElseThrow(),
+			tenantRepository.findByOrganizationName("jwks-tenant").orElseThrow());
+
+		ResponseEntity<String> response = get("/tenant/jwks-tenant/.well-known/jwks.json", null);
+
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		JsonNode keys = new ObjectMapper().readTree(response.getBody()).path("keys");
+		assertTrue(keys.isArray() && keys.size() > 0, response.getBody());
+		for (JsonNode key : keys) {
+			assertEquals("EC", key.path("kty").asText(), response.getBody());
+			assertTrue(key.hasNonNull("x") && key.hasNonNull("y"), response.getBody());
+			assertFalse(key.has("d"), "the private key must never be published");
+		}
+	}
+
+	@Test
+	void jwksOfAnUnknownTenantIsNotFound() {
+		assertEquals(HttpStatus.NOT_FOUND, get("/tenant/no-such-tenant/.well-known/jwks.json", null).getStatusCode());
 	}
 }
