@@ -79,10 +79,13 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
             [manifestUrl]="selectedLink()?.url"
             [exp]="selectedLink()?.exp"
             [createdAt]="selectedLink()?.createdAt"
-          ></sui-qr-code-card>
-          <a [href]="publicKeysUrl" target="_blank" rel="noopener" class="public-keys-link">
-            <i class="pi pi-key"></i> Public keys to verify the signature (JWKS)
-          </a>
+          >
+            <a suiCardActions pButton [href]="publicKeysUrl" target="_blank" rel="noopener" severity="secondary"
+               [outlined]="true" pTooltip="Keys verifiers use to check the card's signature (JWKS)">
+              <i class="pi pi-key" pButtonIcon></i>
+              <span pButtonLabel>Public keys</span>
+            </a>
+          </sui-qr-code-card>
         </div>
       }
     </p-dialog>
@@ -90,15 +93,13 @@ import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
     <p-confirmDialog />
   `,
   styles: `
+    /* Links styled as buttons, without the global link underline. */
+    a[pButton] {
+      text-decoration: none;
+    }
     .table-caption {
       display: flex;
       justify-content: flex-end;
-    }
-    .public-keys-link {
-      font-size: 0.875rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
     }
     .qr-view {
       display: flex;
