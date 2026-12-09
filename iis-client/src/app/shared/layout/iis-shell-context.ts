@@ -11,6 +11,7 @@ const TENANT_SECTIONS: {title: string; pages: TenantPage[]; placement?: NavSecti
     title: 'Tenant',
     pages: [
       {label: 'Patients', icon: 'pi pi-users', path: 'patients'},
+      {label: 'Organizations', icon: 'pi pi-building', path: 'organizations'},
       {label: 'Messages', icon: 'pi pi-envelope', path: 'messages'},
     ],
   },

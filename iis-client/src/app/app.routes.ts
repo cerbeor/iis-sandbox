@@ -51,6 +51,11 @@ export const routes: Routes = [
             loadChildren: () => import('./features/patient/patient.routes').then((m) => m.PATIENT_ROUTES),
           },
           {
+            path: 'organizations',
+            loadChildren: () =>
+              import('./features/organization/organization.routes').then((m) => m.ORGANIZATION_ROUTES),
+          },
+          {
             path: 'vaccinations',
             loadChildren: () =>
               import('./features/vaccination/vaccination.routes').then((m) => m.VACCINATION_ROUTES),

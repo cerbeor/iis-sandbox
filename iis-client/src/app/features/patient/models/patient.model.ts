@@ -34,6 +34,15 @@ export interface PatientGuardian {
   guardianName: ModelName;
 }
 
+/** School information of a student (StudentReported or StudentMaster), from school roster messages. */
+export interface StudentSchoolInfo {
+  /** Reference to the school, e.g. "Organization/12". */
+  schoolOrganizationId: string | null;
+  schoolYear: string | null;
+  enrollmentStart: string | null;
+  enrollmentEnd: string | null;
+}
+
 export interface IisPatient {
   patientId: string;
   businessIdentifiers: BusinessIdentifier[];
@@ -61,6 +70,8 @@ export interface IisPatient {
   patientGuardians: PatientGuardian[];
   managingOrganizationId: string;
   generalPractitionerId: string;
+  /** Only on students. */
+  schoolInfo?: StudentSchoolInfo | null;
 }
 
 export interface PatientMaster extends IisPatient {

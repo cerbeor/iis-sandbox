@@ -24,6 +24,7 @@ import {
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 import {PatientHistoryDialogComponent} from '../patient-history-dialog/patient-history-dialog.component';
 import {Card} from "primeng/card";
+import {OrganizationLinkComponent} from '../../../organization/components/organization-link/organization-link.component';
 
 @Component({
   selector: 'app-patient-detail',
@@ -44,7 +45,8 @@ import {Card} from "primeng/card";
     PatientRecommendationsComponent,
     DateFormatPipe,
     PatientHistoryDialogComponent,
-    Card
+    Card,
+    OrganizationLinkComponent,
   ],
   template: `
     @if (loading()) {
@@ -120,8 +122,37 @@ import {Card} from "primeng/card";
                       <span class="label">Email</span>
                       <span class="value">{{ patient()!.email || '-' }}</span>
                     </div>
+                    <div class="info-item">
+                      <span class="label">Managing Organization</span>
+                      <span class="value"><app-organization-link [reference]="patient()!.managingOrganizationId" /></span>
+                    </div>
                   </div>
                 </p-fieldset>
+
+                @if (patient()!.schoolInfo; as school) {
+                  <p-fieldset legend="School">
+                    <div class="info-grid">
+                      <div class="info-item">
+                        <span class="label">School</span>
+                        <span class="value"><app-organization-link [reference]="school.schoolOrganizationId" /></span>
+                      </div>
+                      <div class="info-item">
+                        <span class="label">School Year</span>
+                        <span class="value">{{ school.schoolYear || '-' }}</span>
+                      </div>
+                      <div class="info-item">
+                        <span class="label">Enrollment</span>
+                        <span class="value">
+                          @if (school.enrollmentStart || school.enrollmentEnd) {
+                            {{ school.enrollmentStart | iisDate }} – {{ school.enrollmentEnd | iisDate }}
+                          } @else {
+                            -
+                          }
+                        </span>
+                      </div>
+                    </div>
+                  </p-fieldset>
+                }
 
                 @if (patient()!.addresses.length) {
                   <p-fieldset legend="Address">
