@@ -6,7 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.immregistries.iis.kernal.IisRequestAttribute;
 import org.immregistries.iis.kernal.controllers.IisRestPath;
 import org.immregistries.iis.kernal.logic.hl7v2.BaseIISSOAPServer;
-import org.immregistries.iis.kernal.logic.hl7v2.handling.V2IncomingMessageHandler;
+import org.immregistries.iis.kernal.logic.hl7v2.handling.V2MessageHandlerSelector;
 import org.immregistries.iis.kernal.persisted.entities.Tenant;
 import org.immregistries.iis.kernal.security.RequestTenantUtil;
 import org.immregistries.iis.kernal.security.TenantAuthService;
@@ -34,7 +34,7 @@ public class SoapRestController {
 	@Autowired
 	private RequestTenantUtil requestTenantUtil;
 	@Autowired
-	private V2IncomingMessageHandler handler;
+	private V2MessageHandlerSelector handlerSelector;
 
 	@PostMapping
 	protected void doPost(HttpServletRequest req, HttpServletResponse resp,
@@ -64,7 +64,7 @@ public class SoapRestController {
 					if (tenant == null) {
 						throw new SecurityException("Username/password combination is unrecognized");
 					} else {
-						ack = handler.process(message, tenant, null);
+						ack = handlerSelector.handlerFor(message).process(message, tenant, null);
 					}
 				} catch (Exception e) {
 					throw new UnknownFault("Unable to process request: " + e.getMessage(), e);

@@ -103,10 +103,17 @@ public abstract class PatientMapper<Patient extends IAnyResource>
 	/**
 	 *
 	 * @param patient FHIR patient Resource
-	 * @return Mapped internal model patient as master patient
+	 * @return Mapped internal model patient; for a student, a StudentMaster (golden record) or a
+	 * StudentReported, so that the school information comes along
 	 */
 	public IisPatient localObject(Patient patient) {
-		IisPatient iisPatient = new IisPatient();
+		IisPatient iisPatient;
+		if (isStudent(patient)) {
+			// IisStudent is only implemented by the reported and master classes
+			iisPatient = FhirRequesterUtil.isGoldenRecord(patient) ? new StudentMaster() : new StudentReported();
+		} else {
+			iisPatient = new IisPatient();
+		}
 		fillFromFhirResource(iisPatient, patient);
 		return iisPatient;
 	}

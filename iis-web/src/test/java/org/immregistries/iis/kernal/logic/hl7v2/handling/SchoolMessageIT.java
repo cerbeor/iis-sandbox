@@ -5,8 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.immregistries.iis.kernal.Application;
 import org.immregistries.iis.kernal.mapping.mappers.fields.StudentSchoolInfoMapper;
 import org.immregistries.iis.kernal.mapping.mappers.resources.PatientMapper;
+import org.immregistries.iis.kernal.mapping.requesters.FhirSaveRequester;
 import org.immregistries.iis.kernal.model.IisStudent;
 import org.immregistries.iis.kernal.model.StudentSchoolInfo;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,12 +37,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 /**
- * The student skeleton end to end: a VXU recognised as a student message is stored as a FHIR
- * Patient marked with the student profile and carrying the school information extension, and reads
- * back as a StudentReported. Recognising the message and reading the school information are
- * placeholders for now, so the test stubs them on the real handler.
+ * School messages end to end, through the pop endpoint: V2MessageHandlerSelector sends a school
+ * message to SchoolMessageHandler, which stores a FHIR Patient marked with the student profile and
+ * carrying the school information extension, read back as a StudentReported. Any other VXU stays
+ * with the classic handler. Recognising a school message and reading its school information are
+ * placeholders for now, so the test stubs them on the real SchoolMessageHandler.
  */
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT, classes = {Application.class}, properties =
@@ -62,7 +67,7 @@ import static org.mockito.Mockito.doReturn;
 		"iis.deployment.admin.password=Sup3rSecretAdmin",
 		"iis.deployment.admin.create-if-not-exists=true",
 	})
-class StudentVxuIT {
+class SchoolMessageIT {
 
 	private final TestRestTemplate restTemplate = new TestRestTemplate();
 	private final ObjectMapper objectMapper = new ObjectMapper();
@@ -88,7 +93,7 @@ class StudentVxuIT {
 	}
 
 	@SpyBean
-	private V2IncomingMessageHandler handler;
+	private SchoolMessageHandler schoolHandler;
 
 	@LocalServerPort
 	private int port;
@@ -107,20 +112,12 @@ class StudentVxuIT {
 			patient.toString());
 		JsonNode reported = readPatientReported("plain-vxu-tenant", patient.path("id").asText());
 		assertFalse(reported.has("schoolInfo"), reported.toString());
+		verify(schoolHandler, never()).process(any(), any(), any());
 	}
 
 	@Test
-	void aStudentVxuIsStoredWithItsProfileAndSchoolInformation() throws Exception {
-		doReturn(true).when(handler).isStudentMessage(any());
-		doAnswer(invocation -> {
-			StudentSchoolInfo schoolInfo = new StudentSchoolInfo();
-			schoolInfo.setGradeLevel("05");
-			schoolInfo.setSchoolYear("2026-2027");
-			schoolInfo.setEnrollmentStart(day(2026, 8, 25));
-			schoolInfo.setEnrollmentEnd(day(2027, 6, 11));
-			((IisStudent) invocation.getArgument(1)).setSchoolInfo(schoolInfo);
-			return null;
-		}).when(handler).processStudentSchoolInfo(any(), any(), any(), anyBoolean());
+	void aSchoolMessageIsStoredWithTheStudentProfileAndSchoolInformation() throws Exception {
+		reportFifthGraders();
 
 		JsonNode patient = submitSampleVxuAndReadPatient("student-vxu-tenant");
 
@@ -139,6 +136,42 @@ class StudentVxuIT {
 		assertTrue(stored.contains("\"start\":\"2026-08-25\"") && stored.contains("\"end\":\"2027-06-11\""), stored);
 
 		JsonNode schoolInfo = readPatientReported("student-vxu-tenant", patient.path("id").asText()).path("schoolInfo");
+		assertFifthGrade(schoolInfo);
+		// the read the patient pages use, without asNonGolden
+		assertFifthGrade(readPatient("student-vxu-tenant", patient.path("id").asText()).path("schoolInfo"));
+		verify(schoolHandler).process(any(), any(), any());
+	}
+
+	@Test
+	@Disabled("MDM creates no golden record under this test setup (its subscriptions never match the"
+		+ " tenant's Patient), though it does on a running sandbox. PatientMapperStudentTest covers"
+		+ " mapping a golden student Patient.")
+	void theGoldenRecordOfAStudentIsAStudentWithTheSchoolInformation() throws Exception {
+		reportFifthGraders();
+
+		submitSampleVxuAndReadPatient("student-golden-tenant");
+		JsonNode golden = awaitGoldenPatient("student-golden-tenant");
+
+		assertTrue(golden.path("meta").path("profile").toString().contains("\"" + PatientMapper.STUDENT_PROFILE + "\""),
+			golden.toString());
+		assertFifthGrade(readPatient("student-golden-tenant", golden.path("id").asText()).path("schoolInfo"));
+	}
+
+	/** Every message is a school message, about a student in fifth grade for 2026-2027, enrolled 2026-08-25 to 2027-06-11. */
+	private void reportFifthGraders() {
+		doReturn(true).when(schoolHandler).isSchoolMessage(any());
+		doAnswer(invocation -> {
+			StudentSchoolInfo schoolInfo = new StudentSchoolInfo();
+			schoolInfo.setGradeLevel("05");
+			schoolInfo.setSchoolYear("2026-2027");
+			schoolInfo.setEnrollmentStart(day(2026, 8, 25));
+			schoolInfo.setEnrollmentEnd(day(2027, 6, 11));
+			((IisStudent) invocation.getArgument(1)).setSchoolInfo(schoolInfo);
+			return null;
+		}).when(schoolHandler).processStudentSchoolInfo(any(), any(), any(), anyBoolean());
+	}
+
+	private static void assertFifthGrade(JsonNode schoolInfo) {
 		assertEquals("05", schoolInfo.path("gradeLevel").asText(), schoolInfo.toString());
 		assertEquals("2026-2027", schoolInfo.path("schoolYear").asText(), schoolInfo.toString());
 		assertEquals(day(2026, 8, 25).toInstant(),
@@ -175,6 +208,34 @@ class StudentVxuIT {
 		}
 		assertEquals(1, sources.size(), search.getBody());
 		return sources.get(0);
+	}
+
+	/**
+	 * The golden Patient MDM made for the tenant's only patient, waiting for MDM to have run.
+	 */
+	private JsonNode awaitGoldenPatient(String tenant) throws Exception {
+		String session = login();
+		String path = "/fhir/" + tenant + "/Patient?_format=json&_tag="
+			+ FhirSaveRequester.GOLDEN_SYSTEM_TAG + "%7C" + FhirSaveRequester.GOLDEN_RECORD;
+		long deadline = System.currentTimeMillis() + 20_000;
+		while (true) {
+			ResponseEntity<String> search = get(path, session);
+			assertEquals(HttpStatus.OK, search.getStatusCode(), search.getBody());
+			JsonNode entries = objectMapper.readTree(search.getBody()).path("entry");
+			if (entries.size() > 0) {
+				assertEquals(1, entries.size(), search.getBody());
+				return entries.get(0).path("resource");
+			}
+			assertTrue(System.currentTimeMillis() < deadline, "no golden record after 20 s: " + search.getBody());
+			Thread.sleep(250);
+		}
+	}
+
+	/** The REST read the patient pages use. */
+	private JsonNode readPatient(String tenant, String patientId) throws Exception {
+		ResponseEntity<String> response = get("/rest/tenant/" + tenant + "/patient/" + patientId, login());
+		assertEquals(HttpStatus.OK, response.getStatusCode(), response.getBody());
+		return objectMapper.readTree(response.getBody());
 	}
 
 	private JsonNode readPatientReported(String tenant, String patientId) throws Exception {

@@ -6,7 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.immregistries.iis.kernal.IisRequestAttribute;
 import org.immregistries.iis.kernal.controllers.IisRestPath;
 import org.immregistries.iis.kernal.controllers.servlet.PopController;
-import org.immregistries.iis.kernal.logic.hl7v2.handling.V2IncomingMessageHandler;
+import org.immregistries.iis.kernal.logic.hl7v2.handling.V2MessageHandlerSelector;
 import org.immregistries.iis.kernal.mapping.IisFhirClientFactory;
 import org.immregistries.iis.kernal.persisted.entities.Tenant;
 import org.immregistries.smm.transform.ScenarioManager;
@@ -30,7 +30,7 @@ public class PopRestController {
 	@Autowired
 	private IisFhirClientFactory iisFhirClientFactory;
 	@Autowired
-	private V2IncomingMessageHandler handler;
+	private V2MessageHandlerSelector handlerSelector;
 
 	@GetMapping(value = "/sample", produces = MediaType.TEXT_PLAIN_VALUE)
 	public String getSampleMessage() {
@@ -59,7 +59,8 @@ public class PopRestController {
 		StringBuilder ackBuilder = new StringBuilder();
 		for (String msh : messages) {
 			if (!msh.isBlank()) {
-				String ack = handler.process(PopController.MSH_HEADER + msh, tenant, facilityName);
+				String singleMessage = PopController.MSH_HEADER + msh;
+				String ack = handlerSelector.handlerFor(singleMessage).process(singleMessage, tenant, facilityName);
 				ackBuilder.append(ack);
 			}
 		}

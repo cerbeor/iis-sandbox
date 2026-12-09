@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -42,8 +43,16 @@ import java.util.stream.Collectors;
 /**
  * Processes the Incoming Hl7v2 Messages, parsing into local objects and saving into database through FHIR Requester
  */
+/**
+ * Processes HL7v2 messages: VXU, ORU and QBP.
+ * <p>
+ * The primary V2IncomingMessageHandler bean; V2MessageHandlerSelector sends school messages to
+ * {@link SchoolMessageHandler} instead, which extends this one through
+ * {@link #newPatientReported()} and {@link #processAdditionalPatientData}.
+ */
 @SuppressWarnings({"rawtypes", "unchecked"})
 @Service
+@Primary
 public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, MqeMessageServiceResponse> {
 	protected final Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -298,7 +307,7 @@ public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, 
 	}
 
 	public PatientReported processPatient(Tenant tenant, HL7Reader reader, List<IisReportable> iisReportableList, Set<ProcessingFlavor> processingFlavorSet, CodeMap codeMap, boolean strictDate, IIdType managingOrganizationId) throws ProcessingException {
-		PatientReported patientReported = isStudentMessage(reader) ? new StudentReported() : new PatientReported();
+		PatientReported patientReported = newPatientReported();
 		patientReported.setTenant(tenant);
 		patientReported.setReportedDate(new Date());
 		if (managingOrganizationId != null && managingOrganizationId.hasIdPart()) {
@@ -323,15 +332,8 @@ public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, 
 		}
 		reader.resetPostion();
 
-		/*
-		 * Student school information
-		 */
-		if (patientReported instanceof IisStudent) {
-			IisStudent student = (IisStudent) patientReported;
-			processStudentSchoolInfo(reader, student, iisReportableList, strictDate);
-			reader.resetPostion();
-			validateStudentSchoolInfo(student, iisReportableList, processingFlavorSet);
-		}
+		processAdditionalPatientData(reader, patientReported, iisReportableList, processingFlavorSet, strictDate);
+		reader.resetPostion();
 
 		patientValidator.processAndValidatePatient(patientReported, iisReportableList, processingFlavorSet);
 		IIncomingMessageHandler.verifyNoErrors(iisReportableList);
@@ -446,31 +448,18 @@ public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, 
 	}
 
 	/**
-	 * TODO detect student messages once their specification is settled (MSH-21 profile, a dedicated
-	 * segment...). Must leave the reader where it found it.
-	 *
-	 * @return false for now: every VXU is processed as a plain patient report
+	 * @return the report the message's patient is read into: a plain PatientReported here
 	 */
-	@Override
-	public boolean isStudentMessage(HL7Reader reader) {
-		return false;
+	protected PatientReported newPatientReported() {
+		return new PatientReported();
 	}
 
 	/**
-	 * TODO read the grade level, school year and enrollment period from the segments the
-	 * specification will define, into a {@link StudentSchoolInfo} set on the student. Parsing
-	 * problems go to iisReportableList, as for the other segments. The caller resets the reader
-	 * afterwards.
+	 * Reads what a specialised message adds about the patient, after PID, PD1 and NK1 and before
+	 * the patient is validated and saved. Nothing to add here. Problems go to iisReportableList;
+	 * the caller resets the reader afterwards.
 	 */
-	public void processStudentSchoolInfo(HL7Reader reader, IisStudent student, List<IisReportable> iisReportableList, boolean strictDate) {
-	}
-
-	/**
-	 * TODO check the school information (known grade level code, school year format, enrollment
-	 * start before end...), reporting problems to iisReportableList. Errors reject the message like
-	 * any patient error.
-	 */
-	public void validateStudentSchoolInfo(IisStudent student, List<IisReportable> iisReportableList, Set<ProcessingFlavor> processingFlavorSet) {
+	protected void processAdditionalPatientData(HL7Reader reader, PatientReported patientReported, List<IisReportable> iisReportableList, Set<ProcessingFlavor> processingFlavorSet, boolean strictDate) {
 	}
 
 	private void processPD1(HL7Reader reader, PatientReported patientReported, Tenant tenant, List<IisReportable> iisReportableList, boolean strictDate) {
