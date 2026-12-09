@@ -3,6 +3,7 @@ package org.immregistries.iis.kernal.logic.hl7v2.handling;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.immregistries.iis.kernal.Application;
+import org.immregistries.iis.kernal.TestPorts;
 import org.immregistries.iis.kernal.mapping.mappers.fields.StudentSchoolInfoMapper;
 import org.immregistries.iis.kernal.mapping.mappers.resources.PatientMapper;
 import org.immregistries.iis.kernal.mapping.requesters.FhirSaveRequester;
@@ -20,9 +21,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -80,20 +78,12 @@ class SchoolMessageIT {
 	 * Saving a patient reads its MDM links back through the sandbox's own FHIR client, which calls
 	 * iis.deployment.url.host: the server needs a port known before it starts.
 	 */
-	private static final int PORT = freePort();
+	private static final int PORT = TestPorts.freeLoopbackPort();
 
 	@DynamicPropertySource
 	static void serverPort(DynamicPropertyRegistry registry) {
 		registry.add("server.port", () -> PORT);
-		registry.add("iis.deployment.url.host", () -> "localhost:" + PORT);
-	}
-
-	private static int freePort() {
-		try (ServerSocket socket = new ServerSocket(0)) {
-			return socket.getLocalPort();
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
-		}
+		registry.add("iis.deployment.url.host", () -> TestPorts.HOST + ":" + PORT);
 	}
 
 	@SpyBean
@@ -290,7 +280,7 @@ class SchoolMessageIT {
 	}
 
 	private String url(String path) {
-		return "http://localhost:" + port + "/iis" + path;
+		return "http://" + TestPorts.HOST + ":" + port + "/iis" + path;
 	}
 
 	/** @return the JSESSIONID cookie of the admin's login. */
