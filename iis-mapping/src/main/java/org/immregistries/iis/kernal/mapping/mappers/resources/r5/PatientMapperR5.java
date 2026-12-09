@@ -12,6 +12,8 @@ import org.immregistries.iis.kernal.mapping.mappers.fields.r5.BusinessIdentifier
 import org.immregistries.iis.kernal.mapping.mappers.fields.r5.ModelAddressMapperR5;
 import org.immregistries.iis.kernal.mapping.mappers.fields.r5.ModelNameMapperR5;
 import org.immregistries.iis.kernal.mapping.mappers.fields.r5.ModelPhoneMapperR5;
+import org.immregistries.iis.kernal.mapping.mappers.fields.r5.StudentSchoolInfoMapperR5;
+import org.immregistries.iis.kernal.mapping.mappers.fields.StudentSchoolInfoMapper;
 import org.immregistries.iis.kernal.mapping.mappers.resources.PatientMapper;
 import org.immregistries.iis.kernal.model.*;
 import org.immregistries.iis.kernal.services.CodeMapManagerService;
@@ -44,6 +46,8 @@ public class PatientMapperR5 extends PatientMapper<Patient> implements IR5Resour
 	private ModelPhoneMapperR5 modelPhoneMapper;
 	@Autowired
 	private BusinessIdentifierMapperR5 businessIdentifierMapper;
+	@Autowired
+	private StudentSchoolInfoMapperR5 studentSchoolInfoMapper;
 
 	public void fillFromFhirResource(IisPatient localPatient, Patient patient) {
 		if (StringUtils.isNotBlank(patient.getId())) {
@@ -264,6 +268,13 @@ public class PatientMapperR5 extends PatientMapper<Patient> implements IR5Resour
 		if (!patient.getGeneralPractitioner().isEmpty() && patient.getGeneralPractitionerFirstRep().hasReference()) {
 			localPatient.setGeneralPractitionerId(
 					"Practitioner/" + patient.getGeneralPractitionerFirstRep().getReferenceElement().getIdPart());
+		}
+		/*
+		 * Student school information
+		 */
+		if (localPatient instanceof IisStudent) {
+			((IisStudent) localPatient).setSchoolInfo(studentSchoolInfoMapper.localObject(
+					patient.getExtensionByUrl(StudentSchoolInfoMapper.STUDENT_SCHOOL_INFO_EXTENSION)));
 		}
 	}
 
@@ -493,7 +504,22 @@ public class PatientMapperR5 extends PatientMapper<Patient> implements IR5Resour
 		if (StringUtils.isNotBlank(pm.getGeneralPractitionerId())) {
 			p.addGeneralPractitioner(new Reference(pm.getGeneralPractitionerId()).setType("Practitioner"));
 		}
+		/*
+		 * Student: profile and school information
+		 */
+		if (pm instanceof IisStudent) {
+			p.getMeta().addProfile(STUDENT_PROFILE);
+			Extension schoolInfo = studentSchoolInfoMapper.fhirObject(((IisStudent) pm).getSchoolInfo());
+			if (schoolInfo != null) {
+				p.addExtension(schoolInfo);
+			}
+		}
 		return p;
+	}
+
+	@Override
+	public boolean isStudent(Patient patient) {
+		return patient != null && patient.getMeta().hasProfile(STUDENT_PROFILE);
 	}
 
 }

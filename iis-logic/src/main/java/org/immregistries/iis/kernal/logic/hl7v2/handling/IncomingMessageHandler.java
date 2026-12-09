@@ -108,6 +108,16 @@ public abstract class IncomingMessageHandler<ParsedSource, ValidationResult> imp
 
 	public abstract IIdType readResponsibleOrganizationIIdType(Tenant tenant, ParsedSource parsedSource, String sendingFacilityName) throws ProcessingException;
 
+	/**
+	 * Whether the message reports a student, whose patient also carries school information. Not
+	 * student-aware by default: the patient is processed as a plain PatientReported.
+	 *
+	 * @param parsedSource the parsed message, to be left where it was found
+	 */
+	public boolean isStudentMessage(ParsedSource parsedSource) {
+		return false;
+	}
+
 	public abstract PatientReported processPatient(Tenant tenant, ParsedSource parsedSource, List<IisReportable> iisReportableList, Set<ProcessingFlavor> processingFlavorSet, CodeMap codeMap, boolean strictDate, IIdType managingOrganizationId) throws ProcessingException;
 
 	public abstract List<VaccinationReported> processVaccinations(ParsedSource parsedSource, Tenant tenant, List<IisReportable> iisReportableList, PatientReported patientReported, Set<ProcessingFlavor> processingFlavorSet, boolean strictDate) throws ProcessingException;

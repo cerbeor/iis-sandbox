@@ -6,6 +6,8 @@ import org.immregistries.iis.kernal.mapping.requesters.IFhirReadRequester;
 import org.immregistries.iis.kernal.model.IisPatient;
 import org.immregistries.iis.kernal.model.PatientMaster;
 import org.immregistries.iis.kernal.model.PatientReported;
+import org.immregistries.iis.kernal.model.StudentMaster;
+import org.immregistries.iis.kernal.model.StudentReported;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -41,6 +43,11 @@ public abstract class PatientMapper<Patient extends IAnyResource>
 	public static final String LINK_ID = "http://codi.mitre.org/link_id";
 
 	public static final String REGISTRY_STATUS_EXTENSION = "registryStatus";
+	/**
+	 * In meta.profile, marks a Patient reported as a student (see IisStudent). A bare name, like the
+	 * IIS-specific extensions, so not a canonical url: fine while profile validation is off.
+	 */
+	public static final String STUDENT_PROFILE = "iisStudent";
 	public static final String REGISTRY_STATUS_INDICATOR = "http://terminology.hl7.org/ValueSet/v2-0441";
 	public static final String ETHNICITY_EXTENSION = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity";
 	public static final String ETHNICITY_EXTENSION_DETAILED = "detailed";
@@ -111,10 +118,10 @@ public abstract class PatientMapper<Patient extends IAnyResource>
 	 * @return Mapped internal model Patient as Master patient
 	 */
 	public PatientMaster localObjectMaster(Patient patient) {
-		PatientMaster patientMaster = new PatientMaster();
 		if (FhirRequesterUtil.isNotGoldenRecord(patient)) {
 			return null;
 		}
+		PatientMaster patientMaster = isStudent(patient) ? new StudentMaster() : new PatientMaster();
 		fillFromFhirResource(patientMaster, patient);
 		return patientMaster;
 	}
@@ -126,10 +133,10 @@ public abstract class PatientMapper<Patient extends IAnyResource>
 	 * @return Mapped internal model Patient as reported patient
 	 */
 	public PatientReported localObjectReported(Patient patient) {
-		PatientReported patientReported = new PatientReported();
 		if (FhirRequesterUtil.isGoldenRecord(patient)) {
 			return null;
 		}
+		PatientReported patientReported = isStudent(patient) ? new StudentReported() : new PatientReported();
 		fillFromFhirResource(patientReported, patient);
 		return patientReported;
 	}
@@ -144,5 +151,11 @@ public abstract class PatientMapper<Patient extends IAnyResource>
 
 
 	public abstract void fillFromFhirResource(IisPatient localPatient, Patient patient);
+
+	/**
+	 * @param patient FHIR patient Resource
+	 * @return true when the patient is marked as a student, with {@link #STUDENT_PROFILE} in meta.profile
+	 */
+	public abstract boolean isStudent(Patient patient);
 
 }

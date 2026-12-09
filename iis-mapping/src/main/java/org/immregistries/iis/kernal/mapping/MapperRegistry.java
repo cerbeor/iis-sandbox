@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -123,8 +124,21 @@ public class MapperRegistry {
 		return allMappers.stream().filter(mapper -> mapper.localType().equals(inteClass));
 	}
 
+	/**
+	 * Mappers whose reported or master type is the class itself, or else its closest parent: a
+	 * StudentReported is mapped as the PatientReported it extends.
+	 */
 	private @NotNull Stream<IisResourceMasterReportedMapper> masterReportedMappersFiltered(Class<? extends IisMappedToFhir> inteClass) {
-		return mapperMastersReported.stream().filter(mapper -> mapper.localReportedType().equals(inteClass) || mapper.localMasterType().equals(inteClass));
+		for (Class<?> type = inteClass; type != null && IisMappedToFhir.class.isAssignableFrom(type); type = type.getSuperclass()) {
+			Class<?> candidate = type;
+			List<IisResourceMasterReportedMapper> matching = mapperMastersReported.stream()
+				.filter(mapper -> mapper.localReportedType().equals(candidate) || mapper.localMasterType().equals(candidate))
+				.collect(Collectors.toList());
+			if (!matching.isEmpty()) {
+				return matching.stream();
+			}
+		}
+		return Stream.empty();
 	}
 
 	private @NotNull Stream<IisResourceMapper> resourceMappersFiltered(Class<? extends IisMappedToFhir> inteClass) {

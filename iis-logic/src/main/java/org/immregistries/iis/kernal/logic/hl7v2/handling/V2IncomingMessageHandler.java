@@ -298,7 +298,7 @@ public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, 
 	}
 
 	public PatientReported processPatient(Tenant tenant, HL7Reader reader, List<IisReportable> iisReportableList, Set<ProcessingFlavor> processingFlavorSet, CodeMap codeMap, boolean strictDate, IIdType managingOrganizationId) throws ProcessingException {
-		PatientReported patientReported = new PatientReported();
+		PatientReported patientReported = isStudentMessage(reader) ? new StudentReported() : new PatientReported();
 		patientReported.setTenant(tenant);
 		patientReported.setReportedDate(new Date());
 		if (managingOrganizationId != null && managingOrganizationId.hasIdPart()) {
@@ -322,6 +322,16 @@ public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, 
 			processNK1(reader, patientReported);
 		}
 		reader.resetPostion();
+
+		/*
+		 * Student school information
+		 */
+		if (patientReported instanceof IisStudent) {
+			IisStudent student = (IisStudent) patientReported;
+			processStudentSchoolInfo(reader, student, iisReportableList, strictDate);
+			reader.resetPostion();
+			validateStudentSchoolInfo(student, iisReportableList, processingFlavorSet);
+		}
 
 		patientValidator.processAndValidatePatient(patientReported, iisReportableList, processingFlavorSet);
 		IIncomingMessageHandler.verifyNoErrors(iisReportableList);
@@ -433,6 +443,34 @@ public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, 
 		patientReported.setBirthOrder(reader.getValue(25));
 		patientReported.setDeathDate(v2DateParseService.parseDateWarn(reader.getValue(29), "Invalid patient death date", PID, 1, 29, strictDate, iisReportableList));
 		patientReported.setDeathFlag(reader.getValue(30));
+	}
+
+	/**
+	 * TODO detect student messages once their specification is settled (MSH-21 profile, a dedicated
+	 * segment...). Must leave the reader where it found it.
+	 *
+	 * @return false for now: every VXU is processed as a plain patient report
+	 */
+	@Override
+	public boolean isStudentMessage(HL7Reader reader) {
+		return false;
+	}
+
+	/**
+	 * TODO read the grade level, school year and enrollment period from the segments the
+	 * specification will define, into a {@link StudentSchoolInfo} set on the student. Parsing
+	 * problems go to iisReportableList, as for the other segments. The caller resets the reader
+	 * afterwards.
+	 */
+	public void processStudentSchoolInfo(HL7Reader reader, IisStudent student, List<IisReportable> iisReportableList, boolean strictDate) {
+	}
+
+	/**
+	 * TODO check the school information (known grade level code, school year format, enrollment
+	 * start before end...), reporting problems to iisReportableList. Errors reject the message like
+	 * any patient error.
+	 */
+	public void validateStudentSchoolInfo(IisStudent student, List<IisReportable> iisReportableList, Set<ProcessingFlavor> processingFlavorSet) {
 	}
 
 	private void processPD1(HL7Reader reader, PatientReported patientReported, Tenant tenant, List<IisReportable> iisReportableList, boolean strictDate) {

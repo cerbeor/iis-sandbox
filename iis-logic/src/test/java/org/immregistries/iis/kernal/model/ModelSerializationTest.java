@@ -27,6 +27,9 @@ public class ModelSerializationTest {
         testClass(new VaccinationReported());
         testClass(new PatientReported());
         testClass(new ObservationReported());
+        testClass(new StudentReported());
+        testClass(new StudentMaster());
+        testClass(new StudentSchoolInfo());
     }
 
     private void testClass(Object obj) throws Exception {
