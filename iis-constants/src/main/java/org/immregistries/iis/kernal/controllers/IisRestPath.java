@@ -47,6 +47,9 @@ public final class IisRestPath {
 		public static final String MESSAGE_KEY = "message";
 		public static final String PATIENT_MANIFEST_KEY = "patient-manifest";
 		public static final String VACCINATION_KEY = "vaccination";
+		public static final String ORGANIZATION_KEY = "organization";
+		public static final String MANAGED_PATIENTS_KEY = "managed-patients";
+		public static final String STUDENTS_KEY = "students";
 		public static final String POP_KEY = "pop";
 		public static final String IIS_KEYS_KEY = "iis-keys";
 		public static final String OBSERVATIONS_KEY = "observations";
@@ -145,6 +148,9 @@ public final class IisRestPath {
 		public static final String MESSAGE_PATH = "/" + Key.MESSAGE_KEY;
 		public static final String PATIENT_MANIFEST_PATH = "/" + Key.PATIENT_MANIFEST_KEY;
 		public static final String VACCINATION_PATH = "/" + Key.VACCINATION_KEY;
+		public static final String ORGANIZATION_PATH = "/" + Key.ORGANIZATION_KEY;
+		public static final String MANAGED_PATIENTS_PATH = "/" + Key.MANAGED_PATIENTS_KEY;
+		public static final String STUDENTS_PATH = "/" + Key.STUDENTS_KEY;
 		public static final String PATIENT_SH_LINK_PATH = "/" + Key.PATIENT_SH_LINK_KEY;
 		public static final String POP_PATH = "/" + Key.POP_KEY;
 		public static final String IIS_KEYS_PATH = "/" + Key.IIS_KEYS_KEY;

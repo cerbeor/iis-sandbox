@@ -11,6 +11,7 @@ public class IisPathVariable {
 		public static final String CONTENT_ID = "contentId";
 		public static final String MANIFEST_ID = "manifestId";
 		public static final String VACCINATION_ID = "vaccinationId";
+		public static final String ORGANIZATION_ID = "organizationId";
 		public static final String KEY_ID = "keyId";
 		public static final String USER_ID = "userId";
 	}
@@ -25,6 +26,7 @@ public class IisPathVariable {
 		public static final String CONTENT_ID_PLACEHOLDER = "/{" + Key.CONTENT_ID + "}";
 		public static final String MANIFEST_ID_PLACEHOLDER = "/{" + Key.MANIFEST_ID + "}";
 		public static final String VACCINATION_ID_PLACEHOLDER = "/{" + Key.VACCINATION_ID + "}";
+		public static final String ORGANIZATION_ID_PLACEHOLDER = "/{" + Key.ORGANIZATION_ID + "}";
 		public static final String KEY_ID_PLACEHOLDER = "/{" + Key.KEY_ID + "}";
 		public static final String USER_ID_PLACEHOLDER = "/{" + Key.USER_ID + "}";
 	}

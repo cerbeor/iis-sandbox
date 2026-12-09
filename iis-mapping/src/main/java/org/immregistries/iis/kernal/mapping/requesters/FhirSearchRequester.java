@@ -285,6 +285,13 @@ public class FhirSearchRequester {
 //		return vaccinationList;
 //	}
 
+	/**
+	 * @return every Organization of the request's partition matching the parameters
+	 */
+	public List<IBaseResource> searchOrganizationList(SearchParameterMap searchParameterMap) {
+		return search(OrganizationMapper.ORGANIZATION_FHIR_TYPE_NAME, searchParameterMap).getAllResources();
+	}
+
 	public org.hl7.fhir.r5.model.Organization searchOrganizationR5(SearchParameterMap searchParameterMap) {
 		IBundleProvider bundleProvider = search(OrganizationMapper.ORGANIZATION_FHIR_TYPE_NAME, searchParameterMap);
 		return (org.hl7.fhir.r5.model.Organization) bundleProvider.getAllResources().stream().findFirst().orElse(null);
