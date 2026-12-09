@@ -26,4 +26,13 @@ public abstract class V2OrganizationService<FhirOrganization extends IAnyResourc
 	abstract FhirOrganization processSendingOrganization(ParsedSource parsedSource);
 
 	abstract FhirOrganization processManagingOrganization(ParsedSource parsedSource);
+
+	/**
+	 * Finds or creates the Organization of the school a roster message reports, from MSH-22 (XON).
+	 * The school is identified by XON-10, with XON-6 as the identifier system, or else by the first
+	 * component alone, the simplest form the roster profile proposes (OQ-2, OQ-3).
+	 *
+	 * @return the school Organization, or null when MSH-22 is empty
+	 */
+	abstract @Nullable FhirOrganization processSchoolOrganization(ParsedSource parsedSource);
 }

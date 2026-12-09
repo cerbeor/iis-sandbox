@@ -60,7 +60,7 @@ public class PopRestController {
 		for (String msh : messages) {
 			if (!msh.isBlank()) {
 				String singleMessage = PopController.MSH_HEADER + msh;
-				String ack = handlerSelector.handlerFor(singleMessage).process(singleMessage, tenant, facilityName);
+				String ack = handlerSelector.handlerFor(tenant).process(singleMessage, tenant, facilityName);
 				ackBuilder.append(ack);
 			}
 		}

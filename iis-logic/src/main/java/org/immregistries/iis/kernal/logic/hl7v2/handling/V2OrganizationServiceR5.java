@@ -110,4 +110,22 @@ public class V2OrganizationServiceR5 extends V2OrganizationService<Organization,
 		}
 		return managingOrganization;
 	}
+
+	@Override
+	public @Nullable Organization processSchoolOrganization(HL7Reader reader) {
+		String name = reader.getValue(22, 1);
+		String identifier = reader.getValue(22, 10);
+		String system = reader.getValue(22, 6);
+		if (StringUtils.isBlank(identifier)) {
+			identifier = name;
+			system = null;
+		}
+		if (StringUtils.isBlank(identifier)) {
+			return null;
+		}
+		Organization school = new Organization().setName(StringUtils.defaultIfBlank(name, identifier));
+		school.addIdentifier().setSystem(StringUtils.trimToNull(system)).setValue(identifier);
+		// saved conditionally on the identifier: the school is created once, then found
+		return (Organization) fhirSaveRequester.saveOrganization(school);
+	}
 }

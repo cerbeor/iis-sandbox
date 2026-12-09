@@ -56,7 +56,12 @@ public enum ProcessingFlavor {
 	MOONFRUIT("MoonFruit", "Will not store but not will not share info, Will consider patients whose first name start with 'A' or 'S' as non consenting"),
 	METEORFRUIT("MeteorFruit", " (incoming) Will reject every patient consent status as unacceptable"),
 	DURIAN("DURIAN", "(incoming) Simulates Public Health Emergency when it comes to consent"),
-	NOTICE("NOTICE", "Return shifts ERR codes Error to Warnings to Notice to Informational");
+	NOTICE("NOTICE", "Return shifts ERR codes Error to Warnings to Notice to Informational"),
+	/**
+	 * Until the roster profile defines how to recognise a school message (OQ-1), a tenant with this
+	 * flavor reads every VXU as one: see SchoolMessageHandler.
+	 */
+	SCHOOL("School", "VXUs are school roster messages: patients are stored as students, with their school from MSH-22");
 
 	private String key = "";
 	private String behaviorDescription = "";

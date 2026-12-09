@@ -725,12 +725,21 @@ public class V2IncomingMessageHandler extends IncomingMessageHandler<HL7Reader, 
 
 
 	public ObservationReported readObservations(HL7Reader reader, List<IisReportable> iisReportableList, PatientReported patientReported, boolean strictDate, int obxCount, VaccinationReported vaccinationReported, VaccinationMaster vaccination) {
-		ObservationReported observationReported;
+		/*
+		 * The observation this OBX updates: the patient's (or the vaccination's) observation of the
+		 * same code, if already reported. Without a code, any of them would be overwritten.
+		 */
+		SearchParameterMap previousObservation = new SearchParameterMap("subject", new ReferenceParam(patientReported.getPatientId()));
 		if (vaccination == null) {
-			observationReported = fhirSearchRequester.searchObservationReported(new SearchParameterMap("part-of", new ReferenceParam().setMissing(true))
-				.add("subject", new ReferenceParam(patientReported.getPatientId())));
+			previousObservation.add("part-of", new ReferenceParam().setMissing(true));
 		} else {
-			observationReported = fhirSearchRequester.searchObservationReported(new SearchParameterMap("part-of", new ReferenceParam(vaccination.getVaccinationId())).add("subject", new ReferenceParam(patientReported.getPatientId())));
+			previousObservation.add("part-of", new ReferenceParam(vaccination.getVaccinationId()));
+		}
+		String observationCode = reader.getValue(3);
+		ObservationReported observationReported = null;
+		if (StringUtils.isNotBlank(observationCode)) {
+			previousObservation.add("code", new TokenParam(observationCode));
+			observationReported = fhirSearchRequester.searchObservationReported(previousObservation);
 		}
 		if (observationReported == null) {
 			observationReported = new ObservationReported();

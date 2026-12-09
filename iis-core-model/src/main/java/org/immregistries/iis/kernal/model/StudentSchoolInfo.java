@@ -8,8 +8,11 @@ import java.util.Date;
 import java.util.Objects;
 
 /**
- * School information reported with a student's vaccination history: grade level, school year and
- * enrollment period.
+ * School information reported about a student in a school roster message: the school, school year
+ * and enrollment period.
+ * <p>
+ * The grade is not kept here: it is reported as an observation (OBX, LOINC 64990-5) and stored as
+ * a FHIR Observation, like any other OBX.
  * <p>
  * Only the current values are kept on the student; earlier ones remain in the history of the FHIR
  * Patient resource.
@@ -17,22 +20,25 @@ import java.util.Objects;
 public class StudentSchoolInfo implements Serializable {
 
 	/**
-	 * Grade level code, e.g. "KG" or "05". The code system is not settled yet.
+	 * Reference to the FHIR Organization of the school, e.g. "Organization/123", from MSH-22.
 	 */
-	private String gradeLevel;
+	private String schoolOrganizationId;
 	/**
-	 * School year, e.g. "2026-2027".
+	 * School year, e.g. "2026-2027". Not carried by the roster profile yet (OQ-8).
 	 */
 	private String schoolYear;
+	/**
+	 * Enrollment period. Not carried by the roster profile yet (OQ-8).
+	 */
 	private Date enrollmentStart;
 	private Date enrollmentEnd;
 
-	public String getGradeLevel() {
-		return gradeLevel;
+	public String getSchoolOrganizationId() {
+		return schoolOrganizationId;
 	}
 
-	public void setGradeLevel(String gradeLevel) {
-		this.gradeLevel = gradeLevel;
+	public void setSchoolOrganizationId(String schoolOrganizationId) {
+		this.schoolOrganizationId = schoolOrganizationId;
 	}
 
 	public String getSchoolYear() {
@@ -64,7 +70,7 @@ public class StudentSchoolInfo implements Serializable {
 	 */
 	@JsonIgnore
 	public boolean isBlank() {
-		return StringUtils.isAllBlank(gradeLevel, schoolYear) && enrollmentStart == null && enrollmentEnd == null;
+		return StringUtils.isAllBlank(schoolOrganizationId, schoolYear) && enrollmentStart == null && enrollmentEnd == null;
 	}
 
 	@Override
@@ -76,7 +82,7 @@ public class StudentSchoolInfo implements Serializable {
 			return false;
 		}
 		StudentSchoolInfo that = (StudentSchoolInfo) o;
-		return Objects.equals(gradeLevel, that.gradeLevel)
+		return Objects.equals(schoolOrganizationId, that.schoolOrganizationId)
 			&& Objects.equals(schoolYear, that.schoolYear)
 			&& Objects.equals(enrollmentStart, that.enrollmentStart)
 			&& Objects.equals(enrollmentEnd, that.enrollmentEnd);
@@ -84,12 +90,12 @@ public class StudentSchoolInfo implements Serializable {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(gradeLevel, schoolYear, enrollmentStart, enrollmentEnd);
+		return Objects.hash(schoolOrganizationId, schoolYear, enrollmentStart, enrollmentEnd);
 	}
 
 	@Override
 	public String toString() {
-		return "StudentSchoolInfo{gradeLevel='" + gradeLevel + "', schoolYear='" + schoolYear
+		return "StudentSchoolInfo{schoolOrganizationId='" + schoolOrganizationId + "', schoolYear='" + schoolYear
 			+ "', enrollmentStart=" + enrollmentStart + ", enrollmentEnd=" + enrollmentEnd + '}';
 	}
 }

@@ -1,5 +1,6 @@
 package org.immregistries.iis.kernal.logic.hl7v2.handling;
 
+import org.immregistries.iis.kernal.persisted.entities.Tenant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,8 +17,12 @@ public class V2MessageHandlerSelector {
 	@Autowired
 	private SchoolMessageHandler schoolMessageHandler;
 
-	public V2IncomingMessageHandler handlerFor(String message) {
-		if (schoolMessageHandler.isSchoolMessage(schoolMessageHandler.parseSource(message))) {
+	/**
+	 * @param tenant the tenant the message is submitted to: for now, its flavors alone decide
+	 *               (see {@link SchoolMessageHandler#isSchoolMessage})
+	 */
+	public V2IncomingMessageHandler handlerFor(Tenant tenant) {
+		if (schoolMessageHandler.isSchoolMessage(tenant)) {
 			return schoolMessageHandler;
 		}
 		return v2IncomingMessageHandler;

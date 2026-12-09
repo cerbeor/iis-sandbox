@@ -64,7 +64,7 @@ public class SoapRestController {
 					if (tenant == null) {
 						throw new SecurityException("Username/password combination is unrecognized");
 					} else {
-						ack = handlerSelector.handlerFor(message).process(message, tenant, null);
+						ack = handlerSelector.handlerFor(tenant).process(message, tenant, null);
 					}
 				} catch (Exception e) {
 					throw new UnknownFault("Unable to process request: " + e.getMessage(), e);

@@ -29,9 +29,9 @@ class PatientMapperStudentTest {
 		return Date.from(LocalDate.of(year, month, dayOfMonth).atStartOfDay(ZoneId.systemDefault()).toInstant());
 	}
 
-	private static StudentSchoolInfo fifthGrade() {
+	private static StudentSchoolInfo enrolledAtSchool123() {
 		StudentSchoolInfo schoolInfo = new StudentSchoolInfo();
-		schoolInfo.setGradeLevel("05");
+		schoolInfo.setSchoolOrganizationId("Organization/123");
 		schoolInfo.setSchoolYear("2026-2027");
 		schoolInfo.setEnrollmentStart(day(2026, 8, 25));
 		schoolInfo.setEnrollmentEnd(day(2027, 6, 11));
@@ -69,7 +69,7 @@ class PatientMapperStudentTest {
 
 		@Test
 		void aStudentIsMarkedWithTheProfileAndCarriesItsSchoolInformation() {
-			org.hl7.fhir.r4.model.Patient patient = mapper.fhirObject(student(fifthGrade()));
+			org.hl7.fhir.r4.model.Patient patient = mapper.fhirObject(student(enrolledAtSchool123()));
 
 			assertTrue(patient.getMeta().hasProfile(PatientMapper.STUDENT_PROFILE));
 			assertTrue(mapper.isStudent(patient));
@@ -78,10 +78,10 @@ class PatientMapperStudentTest {
 
 		@Test
 		void aStudentReadsBackAsAStudentReportedWithItsSchoolInformation() {
-			PatientReported reported = mapper.localObjectReported(mapper.fhirObject(student(fifthGrade())));
+			PatientReported reported = mapper.localObjectReported(mapper.fhirObject(student(enrolledAtSchool123())));
 
 			StudentReported student = assertInstanceOf(StudentReported.class, reported);
-			assertEquals(fifthGrade(), student.getSchoolInfo());
+			assertEquals(enrolledAtSchool123(), student.getSchoolInfo());
 			assertEquals("42", student.getPatientId());
 		}
 
@@ -107,21 +107,21 @@ class PatientMapperStudentTest {
 
 		@Test
 		void aStudentGoldenRecordReadsBackAsAStudentMaster() {
-			org.hl7.fhir.r4.model.Patient patient = golden(mapper.fhirObject(student(fifthGrade())));
+			org.hl7.fhir.r4.model.Patient patient = golden(mapper.fhirObject(student(enrolledAtSchool123())));
 
 			StudentMaster master = assertInstanceOf(StudentMaster.class, mapper.localObjectMaster(patient));
-			assertEquals(fifthGrade(), master.getSchoolInfo());
+			assertEquals(enrolledAtSchool123(), master.getSchoolInfo());
 			assertNull(mapper.localObjectReported(patient), "a golden record is not a report");
 		}
 
 		@Test
 		void theGenericReadKeepsTheSchoolInformation() {
-			org.hl7.fhir.r4.model.Patient patient = mapper.fhirObject(student(fifthGrade()));
+			org.hl7.fhir.r4.model.Patient patient = mapper.fhirObject(student(enrolledAtSchool123()));
 
 			StudentReported reported = assertInstanceOf(StudentReported.class, mapper.localObject(patient));
-			assertEquals(fifthGrade(), reported.getSchoolInfo());
+			assertEquals(enrolledAtSchool123(), reported.getSchoolInfo());
 			StudentMaster master = assertInstanceOf(StudentMaster.class, mapper.localObject(golden(patient)));
-			assertEquals(fifthGrade(), master.getSchoolInfo());
+			assertEquals(enrolledAtSchool123(), master.getSchoolInfo());
 		}
 	}
 
@@ -139,21 +139,21 @@ class PatientMapperStudentTest {
 
 		@Test
 		void aStudentRoundTripsWithItsProfileAndSchoolInformation() {
-			org.hl7.fhir.r5.model.Patient patient = mapper.fhirObject(student(fifthGrade()));
+			org.hl7.fhir.r5.model.Patient patient = mapper.fhirObject(student(enrolledAtSchool123()));
 
 			assertTrue(patient.getMeta().hasProfile(PatientMapper.STUDENT_PROFILE));
 			assertNotNull(patient.getExtensionByUrl(StudentSchoolInfoMapper.STUDENT_SCHOOL_INFO_EXTENSION));
 			StudentReported student = assertInstanceOf(StudentReported.class, mapper.localObjectReported(patient));
-			assertEquals(fifthGrade(), student.getSchoolInfo());
+			assertEquals(enrolledAtSchool123(), student.getSchoolInfo());
 		}
 
 		@Test
 		void aStudentGoldenRecordReadsBackAsAStudentMaster() {
-			org.hl7.fhir.r5.model.Patient patient = mapper.fhirObject(student(fifthGrade()));
+			org.hl7.fhir.r5.model.Patient patient = mapper.fhirObject(student(enrolledAtSchool123()));
 			patient.getMeta().addTag(GOLDEN_SYSTEM_TAG, GOLDEN_RECORD, null);
 
 			StudentMaster master = assertInstanceOf(StudentMaster.class, mapper.localObjectMaster(patient));
-			assertEquals(fifthGrade(), master.getSchoolInfo());
+			assertEquals(enrolledAtSchool123(), master.getSchoolInfo());
 		}
 
 		@Test

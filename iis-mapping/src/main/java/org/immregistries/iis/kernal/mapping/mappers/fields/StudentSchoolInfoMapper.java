@@ -8,7 +8,7 @@ import org.immregistries.iis.kernal.model.StudentSchoolInfo;
  * sub-extension per value:
  * <pre>
  * {"url": "studentSchoolInfo", "extension": [
- *   {"url": "gradeLevel", "valueCode": "05"},
+ *   {"url": "school", "valueReference": {"reference": "Organization/123"}},
  *   {"url": "schoolYear", "valueString": "2026-2027"},
  *   {"url": "enrollmentPeriod", "valuePeriod": {"start": "2026-08-25", "end": "2027-06-11"}}]}
  * </pre>
@@ -24,7 +24,7 @@ import org.immregistries.iis.kernal.model.StudentSchoolInfo;
 public abstract class StudentSchoolInfoMapper<Extension extends IBaseExtension<?, ?>> {
 
 	public static final String STUDENT_SCHOOL_INFO_EXTENSION = "studentSchoolInfo";
-	public static final String GRADE_LEVEL_EXTENSION = "gradeLevel";
+	public static final String SCHOOL_EXTENSION = "school";
 	public static final String SCHOOL_YEAR_EXTENSION = "schoolYear";
 	public static final String ENROLLMENT_PERIOD_EXTENSION = "enrollmentPeriod";
 
