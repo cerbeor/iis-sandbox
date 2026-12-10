@@ -13,7 +13,7 @@ import {PatientApiService} from '../../services/patient-api.service';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 import {PatientHistoryDialogComponent} from '../patient-history-dialog/patient-history-dialog.component';
 
-type PatientTool = 'history' | 'json' | 'fhir';
+type PatientTool = 'view' | 'history' | 'json' | 'fhir';
 
 @Component({
   selector: 'app-patient-search',
@@ -72,6 +72,7 @@ export class PatientSearchComponent implements OnInit {
   readonly columns = PATIENT_COLUMNS;
   readonly searchFields = PATIENT_SEARCH_FIELDS;
   readonly tools: RecordTool<PatientTool>[] = [
+    {action: 'view', label: 'View', icon: 'pi pi-eye', tooltip: 'Open the patient record'},
     {action: 'history', label: 'History', icon: 'pi pi-clock', tooltip: 'Messages and FHIR history of the patient'},
     {action: 'json', label: 'JSON', icon: 'pi pi-code', tooltip: 'Show the FHIR Patient as stored'},
     {action: 'fhir', label: 'FHIR API', icon: 'pi pi-external-link', tooltip: 'Open the FHIR Patient in a new tab'},
@@ -98,6 +99,9 @@ export class PatientSearchComponent implements OnInit {
 
   onTool(tool: PatientTool, row: PatientRow): void {
     switch (tool) {
+      case 'view':
+        this.onSelectPatient(row);
+        break;
       case 'history':
         this.historyDialog().open(row.patientId);
         break;

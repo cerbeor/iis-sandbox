@@ -12,7 +12,7 @@ import {
 import {IisOrganization} from '../../models/organization.model';
 import {OrganizationApiService} from '../../services/organization-api.service';
 
-type OrganizationTool = 'history' | 'json' | 'fhir';
+type OrganizationTool = 'view' | 'history' | 'json' | 'fhir';
 
 /** An organization flattened to the values the table shows, sorts and searches. */
 export interface OrganizationRow extends DataRow {
@@ -85,6 +85,7 @@ export class OrganizationListComponent implements OnInit {
   ];
   readonly searchFields = ['organizationId', 'name', 'identifiers', 'types', 'location'];
   readonly tools: RecordTool<OrganizationTool>[] = [
+    {action: 'view', label: 'View', icon: 'pi pi-eye', tooltip: 'Open the organization, with its patients and students'},
     {action: 'history', label: 'History', icon: 'pi pi-clock', tooltip: 'Show the FHIR history of the organization'},
     {action: 'json', label: 'JSON', icon: 'pi pi-code', tooltip: 'Show the FHIR Organization as stored'},
     {action: 'fhir', label: 'FHIR API', icon: 'pi pi-external-link', tooltip: 'Open the FHIR Organization in a new tab'},
@@ -112,6 +113,9 @@ export class OrganizationListComponent implements OnInit {
 
   onTool(tool: OrganizationTool, row: OrganizationRow): void {
     switch (tool) {
+      case 'view':
+        this.onSelectOrganization(row);
+        break;
       case 'history':
         this.organizationApi.getOrganizationHistory(row.organizationId)
           .subscribe((bundle) => this.showJson('FHIR Organization History', bundle));
