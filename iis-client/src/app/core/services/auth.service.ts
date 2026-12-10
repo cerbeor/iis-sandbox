@@ -18,6 +18,13 @@ export function safeRedirect(redirectTo: string | null | undefined): string | nu
   return redirectTo === '/login' || redirectTo.startsWith('/login?') || redirectTo.startsWith('/login/') ? null : redirectTo;
 }
 
+/**
+ * Who was signed in when the session ended, kept for the login page: its
+ * `redirectTo` is that user's page, which another user may not be allowed to
+ * open. Session storage, so that it survives reloading the login page.
+ */
+export const SIGNED_OUT_USER_KEY = 'iis-signed-out-user';
+
 /** Spring Security answers an anonymous session as authenticated "anonymousUser". */
 function isSignedIn(auth: AuthInfo | null): boolean {
   return auth?.authenticated === true && auth?.name !== 'anonymousUser';
@@ -98,9 +105,13 @@ export class AuthService {
 
   /**
    * Forgets the session after the server ended it, so the guards do not let
-   * the user through on the stale state.
+   * the user through on the stale state, and remembers whose it was.
    */
   markSignedOut(): void {
+    const name = this.username();
+    if (name) {
+      sessionStorage.setItem(SIGNED_OUT_USER_KEY, name);
+    }
     this._auth.set(null);
     this.tenantContext.clearTenant();
   }
@@ -128,6 +139,8 @@ export class AuthService {
   /**
    * Logs in, then opens `redirectTo` (where the auth guard stopped the user)
    * when it is a safe in-app path, else the tenant's dashboard or /dashboard.
+   * `redirectTo` is skipped when someone else than the user whose session
+   * ended signs in: it is that user's page, likely of a tenant of theirs.
    */
   loginWithForm(userId: string, password: string, tenantName?: string, redirectTo?: string | null): void {
     this._loading.set(true);
@@ -153,7 +166,10 @@ export class AuthService {
         next: () => {
           this.checkAuth(() => {
             if (this.isAuthenticated()) {
-              const target = safeRedirect(redirectTo);
+              const signedOutUser = sessionStorage.getItem(SIGNED_OUT_USER_KEY);
+              sessionStorage.removeItem(SIGNED_OUT_USER_KEY);
+              const sameUser = !signedOutUser || signedOutUser === this.username();
+              const target = sameUser ? safeRedirect(redirectTo) : null;
               if (target) {
                 void this.router.navigateByUrl(target);
               } else {
@@ -195,6 +211,7 @@ export class AuthService {
   }
 
   logout(): void {
+    sessionStorage.removeItem(SIGNED_OUT_USER_KEY);
     this.http
       .post(`${environment.apiBaseUrl}/logout`, null, {withCredentials: true, responseType: 'text'})
       .subscribe({

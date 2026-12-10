@@ -1,5 +1,18 @@
 <router-outlet/>
 <p-toast></p-toast>
+<!-- Failed requests, from the error interceptor of @cerbeor/sandbox-ui/core. -->
+<p-toast key="globalError">
+  <ng-template #message let-message>
+    <div class="global-error">
+      <i class="pi pi-times-circle"></i>
+      <div class="global-error-text">
+        <div class="global-error-summary">{{ message.summary }}</div>
+        <div class="global-error-detail">{{ message.detail }}</div>
+        <p-button label="Details" icon="pi pi-search" size="small" [text]="true" (onClick)="showErrorDetails(message.data)" />
+      </div>
+    </div>
+  </ng-template>
+</p-toast>
 <!-- <div class="toast-controls" style="margin:1rem 0;">
   <p-button label="Clear all messages" icon="pi pi-times" (onClick)="clearAllToasts()" severity="secondary" size="small"></p-button>
 </div> -->

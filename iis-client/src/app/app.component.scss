@@ -1,0 +1,11 @@
+
+.global-error {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  flex: 1;
+  .pi-times-circle { font-size: 1.5rem; }
+}
+.global-error-text { flex: 1; min-width: 0; }
+.global-error-summary { font-weight: 600; }
+.global-error-detail { font-size: 0.875rem; margin: 0.25rem 0; overflow-wrap: anywhere; }
