@@ -1,6 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {map, Observable} from 'rxjs';
+import {FhirHistoryBundle} from '../models/fhir-history.model';
 import {IisPatient, PatientMaster} from '../models/patient.model';
 import {ObservationReported} from '../models/observation.model';
 import {MdmLink} from '../models/mdm-link.model';
@@ -41,6 +42,13 @@ export class PatientApiService {
   /** The FHIR Patient as stored. */
   getPatientFhir(patientId: string): Observable<unknown> {
     return this.http.get<unknown>(`${this.basePath}/${patientId}/fhir-resource`);
+  }
+
+  /** Every version of the FHIR Patient, as a history Bundle. */
+  getPatientHistory(patientId: string): Observable<FhirHistoryBundle> {
+    return this.http.get<FhirHistoryBundle>(`${this.fhirBase()}/Patient/${patientId}/_history`, {
+      params: new HttpParams().set('_format', 'json'),
+    });
   }
 
   /** The tenant's FHIR base, for links to the raw resources. */

@@ -22,7 +22,7 @@ import {
   PatientRecommendationsComponent
 } from '../../../recommendation/components/patient-recommendations/patient-recommendations.component';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
-import {PatientHistoryDialogComponent} from '../patient-history-dialog/patient-history-dialog.component';
+import {PatientHistoryComponent} from '../patient-history/patient-history.component';
 import {Card} from "primeng/card";
 import {OrganizationLinkComponent} from '../../../organization/components/organization-link/organization-link.component';
 
@@ -44,7 +44,7 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
     PatientFhirLinksComponent,
     PatientRecommendationsComponent,
     DateFormatPipe,
-    PatientHistoryDialogComponent,
+    PatientHistoryComponent,
     Card,
     OrganizationLinkComponent,
   ],
@@ -78,12 +78,12 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
             </span>
           </div>
           <div class="header-actions">
-            <p-button label="History" icon="pi pi-clock" severity="secondary" [outlined]="true" (onClick)="historyDialog.open(patient()!.patientId)" />
+            <p-button label="History" icon="pi pi-clock" severity="secondary" [outlined]="true" (onClick)="tab.set(historyTab)" />
             <p-button label="Back" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="goBack()" />
           </div>
         </div>
 
-        <p-tabs value="0">
+        <p-tabs [(value)]="tab">
           <p-tablist>
             <p-tab value="0">Demographics</p-tab>
             <p-tab value="1">Vaccinations ({{ vaccinations().length }})</p-tab>
@@ -91,6 +91,7 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
             <p-tab value="3">Related Patients ({{ relatedPatients().length }})</p-tab>
             <p-tab value="4">Health Cards</p-tab>
             <p-tab value="5">Recommendations</p-tab>
+            <p-tab [value]="historyTab">History</p-tab>
             <p-tab value="6">FHIR API</p-tab>
           </p-tablist>
           <p-tabpanels>
@@ -246,13 +247,18 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
               <app-patient-recommendations [patientId]="patient()!.patientId" />
             </p-tabpanel>
 
+            <p-tabpanel [value]="historyTab">
+              @if (tab() === historyTab) {
+                <app-patient-history [patientId]="patient()!.patientId" [isGolden]="!asNonGolden()" />
+              }
+            </p-tabpanel>
+
             <p-tabpanel value="6">
               <app-patient-fhir-links [patientId]="patient()!.patientId" [isGolden]="!asNonGolden()" />
             </p-tabpanel>
           </p-tabpanels>
         </p-tabs>
       </div>
-      <app-patient-history-dialog #historyDialog />
     }
   `,
   styles: `
@@ -297,6 +303,9 @@ export class PatientDetailComponent implements OnInit {
   relatedPatients = signal<IisPatient[]>([]);
   mdmLinks = signal<MdmLink[]>([]);
   loading = signal(true);
+  /** The open tab; History loads only once opened. */
+  tab = signal<string | number | undefined>('0');
+  readonly historyTab = 'history';
 
   ngOnInit(): void {
     const patientId = this.route.snapshot.paramMap.get('patientId')!;
