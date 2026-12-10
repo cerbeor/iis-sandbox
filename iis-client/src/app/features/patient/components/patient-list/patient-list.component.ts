@@ -1,56 +1,42 @@
-import {Component, input, output} from '@angular/core';
-import {TableModule} from 'primeng/table';
+import {Component, computed, input, output} from '@angular/core';
 import {Button} from 'primeng/button';
-import {PatientMaster} from '../../models/patient.model';
+import {DataTableComponent} from '@cerbeor/sandbox-ui/ui';
+import {IisPatient} from '../../models/patient.model';
+import {PATIENT_COLUMNS, patientRows} from '../../models/patient-row';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 
+/** A plain list of patients, for the pages that show some (an organization's, say); a click selects one. */
 @Component({
   selector: 'app-patient-list',
   standalone: true,
-  imports: [TableModule, Button, DateFormatPipe],
+  imports: [Button, DataTableComponent, DateFormatPipe],
   template: `
-    <p-table
-      [value]="patients()"
-      [paginator]="paginator()"
-      [rows]="10"
-      [rowHover]="true"
-      [sortField]="'patientNames'"
-      styleClass="p-datatable-sm"
+    <sui-data-table
+      [rows]="rows()"
+      [columns]="columns"
+      [paginated]="paginator()"
+      emptyMessage="No patients found."
+      (rowSelect)="selected.emit($event.patient)"
     >
-      <ng-template #header>
-        <tr>
-          <th pSortableColumn="patientId">ID <p-sortIcon field="patientId" /></th>
-          <th>Last Name</th>
-          <th>First Name</th>
-          <th pSortableColumn="birthDate">DOB <p-sortIcon field="birthDate" /></th>
-          <th>Sex</th>
-          <th style="width: 80px"></th>
-        </tr>
+      <ng-template #cell let-row let-column="column">
+        @if (column.field === 'birthDate') {
+          {{ (row.birthDate | iisDate) || '—' }}
+        } @else {
+          {{ row[column.field] || '—' }}
+        }
       </ng-template>
-      <ng-template #body let-patient>
-        <tr>
-          <td>{{ patient.patientId }}</td>
-          <td>{{ patient.patientNames?.[0]?.nameLast }}</td>
-          <td>{{ patient.patientNames?.[0]?.nameFirst }}</td>
-          <td>{{ patient.birthDate | iisDate }}</td>
-          <td>{{ patient.sex }}</td>
-          <td>
-            <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" (onClick)="selected.emit(patient)" />
-          </td>
-        </tr>
+      <ng-template #actions let-row>
+        <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" ariaLabel="View patient" (onClick)="selected.emit(row.patient)" />
       </ng-template>
-      <ng-template #emptymessage>
-        <tr>
-          <td colspan="6" class="text-center">No patients found.</td>
-        </tr>
-      </ng-template>
-    </p-table>
+    </sui-data-table>
   `,
-  styles: `.text-center { text-align: center; color: var(--p-text-muted-color); }`,
 })
 export class PatientListComponent {
-  patients = input.required<PatientMaster[]>();
+  patients = input.required<IisPatient[]>();
   paginator = input(true);
 
-  selected = output<PatientMaster>();
+  selected = output<IisPatient>();
+
+  readonly columns = PATIENT_COLUMNS;
+  rows = computed(() => patientRows(this.patients()));
 }

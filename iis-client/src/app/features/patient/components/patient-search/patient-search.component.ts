@@ -1,83 +1,64 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, OnInit, signal, viewChild} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {FormsModule} from '@angular/forms';
-import {IconField} from 'primeng/iconfield';
-import {InputIcon} from 'primeng/inputicon';
-import {InputText} from 'primeng/inputtext';
 import {Button} from 'primeng/button';
-import {TableModule} from 'primeng/table';
+import {
+  DataTableComponent,
+  JsonViewerDialogComponent,
+  RecordTool,
+  RecordToolsComponent,
+} from '@cerbeor/sandbox-ui/ui';
 import {PatientMaster} from '../../models/patient.model';
+import {PATIENT_COLUMNS, PATIENT_SEARCH_FIELDS, PatientRow, patientRows} from '../../models/patient-row';
 import {PatientApiService} from '../../services/patient-api.service';
-import {LoadingSpinnerComponent} from '@cerbeor/sandbox-ui/ui';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 import {PatientHistoryDialogComponent} from '../patient-history-dialog/patient-history-dialog.component';
+
+type PatientTool = 'history' | 'json' | 'fhir';
 
 @Component({
   selector: 'app-patient-search',
   standalone: true,
-  imports: [FormsModule, IconField, InputIcon, InputText, Button, TableModule, LoadingSpinnerComponent, DateFormatPipe],
+  imports: [
+    Button,
+    DataTableComponent,
+    RecordToolsComponent,
+    JsonViewerDialogComponent,
+    DateFormatPipe,
+    PatientHistoryDialogComponent,
+  ],
   template: `
     <div class="patient-search">
       <h1>Patients</h1>
 
-      @if (loading()) {
-        <sui-loading-spinner />
-      } @else {
-        <p-table
-          #dt
-          [value]="patients()"
-          [paginator]="true"
-          [rows]="10"
-          [rowHover]="true"
-          [globalFilterFields]="['patientId', 'patientNames.0.nameLast', 'patientNames.0.nameFirst', 'sex']"
-          styleClass="p-datatable-sm"
-        >
-          <ng-template #caption>
-            <div class="table-header">
-              <p-iconfield>
-                <p-inputicon styleClass="pi pi-search" />
-                <input pInputText type="text" placeholder="Search patients..." (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
-              </p-iconfield>
-            </div>
-          </ng-template>
-          <ng-template #header>
-            <tr>
-              <th pSortableColumn="patientId">ID <p-sortIcon field="patientId" /></th>
-              <th pSortableColumn="patientNames.0.nameLast">Last Name <p-sortIcon field="patientNames.0.nameLast" /></th>
-              <th pSortableColumn="patientNames.0.nameFirst">First Name <p-sortIcon field="patientNames.0.nameFirst" /></th>
-              <th pSortableColumn="birthDate">DOB <p-sortIcon field="birthDate" /></th>
-              <th pSortableColumn="sex">Sex <p-sortIcon field="sex" /></th>
-              <th style="width: 80px"></th>
-            </tr>
-          </ng-template>
-          <ng-template #body let-patient>
-            <tr>
-              <td>{{ patient.patientId }}</td>
-              <td>{{ patient.patientNames?.[0]?.nameLast }}</td>
-              <td>{{ patient.patientNames?.[0]?.nameFirst }}</td>
-              <td>{{ patient.birthDate | iisDate }}</td>
-              <td>{{ patient.sex }}</td>
-              <td>
-                <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" (onClick)="onSelectPatient(patient)" />
-              </td>
-            </tr>
-          </ng-template>
-          <ng-template #emptymessage>
-            <tr>
-              <td colspan="6" class="text-center">No patients found.</td>
-            </tr>
-          </ng-template>
-        </p-table>
-      }
+      <sui-data-table
+        [rows]="rows()"
+        [columns]="columns"
+        [loading]="loading()"
+        [searchFields]="searchFields"
+        searchPlaceholder="Search patients..."
+        emptyMessage="No patients found."
+        loadingMessage="Loading patients…"
+      >
+        <ng-template #cell let-row let-column="column">
+          @if (column.field === 'birthDate') {
+            {{ (row.birthDate | iisDate) || '—' }}
+          } @else {
+            {{ row[column.field] || '—' }}
+          }
+        </ng-template>
+        <ng-template #actions let-row>
+          <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" ariaLabel="View patient" (onClick)="onSelectPatient(row)" />
+        </ng-template>
+        <ng-template #expansion let-row>
+          <sui-record-tools [tools]="tools" (toolSelect)="onTool($event, row)" />
+        </ng-template>
+      </sui-data-table>
     </div>
+    <app-patient-history-dialog #historyDialog />
+    <sui-json-viewer-dialog header="FHIR Patient" />
   `,
   styles: `
     h1 { margin: 0 0 1rem; }
-    .table-header {
-      display: flex;
-      justify-content: flex-end;
-    }
-    .text-center { text-align: center; color: var(--p-text-muted-color); }
   `,
 })
 export class PatientSearchComponent implements OnInit {
@@ -85,8 +66,20 @@ export class PatientSearchComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
+  readonly historyDialog = viewChild.required(PatientHistoryDialogComponent);
+  readonly jsonViewer = viewChild.required(JsonViewerDialogComponent);
+
+  readonly columns = PATIENT_COLUMNS;
+  readonly searchFields = PATIENT_SEARCH_FIELDS;
+  readonly tools: RecordTool<PatientTool>[] = [
+    {action: 'history', label: 'History', icon: 'pi pi-clock', tooltip: 'Messages and FHIR history of the patient'},
+    {action: 'json', label: 'JSON', icon: 'pi pi-code', tooltip: 'Show the FHIR Patient as stored'},
+    {action: 'fhir', label: 'FHIR API', icon: 'pi pi-external-link', tooltip: 'Open the FHIR Patient in a new tab'},
+  ];
+
   patients = signal<PatientMaster[]>([]);
   loading = signal(false);
+  rows = computed(() => patientRows(this.patients()));
 
   ngOnInit(): void {
     this.loading.set(true);
@@ -99,7 +92,22 @@ export class PatientSearchComponent implements OnInit {
     });
   }
 
-  onSelectPatient(patient: PatientMaster): void {
-    this.router.navigate([patient.patientId], {relativeTo: this.route});
+  onSelectPatient(row: PatientRow): void {
+    this.router.navigate([row.patientId], {relativeTo: this.route});
+  }
+
+  onTool(tool: PatientTool, row: PatientRow): void {
+    switch (tool) {
+      case 'history':
+        this.historyDialog().open(row.patientId);
+        break;
+      case 'json':
+        this.patientApi.getPatientFhir(row.patientId)
+          .subscribe((resource) => this.jsonViewer().open(JSON.stringify(resource, null, 2)));
+        break;
+      case 'fhir':
+        window.open(`${this.patientApi.fhirBase()}/Patient/${row.patientId}`, '_blank', 'noopener');
+        break;
+    }
   }
 }

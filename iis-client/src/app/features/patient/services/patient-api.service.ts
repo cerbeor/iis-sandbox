@@ -38,6 +38,16 @@ export class PatientApiService {
     return this.http.get<IisPatient>(`${this.basePath}/${patientId}`);
   }
 
+  /** The FHIR Patient as stored. */
+  getPatientFhir(patientId: string): Observable<unknown> {
+    return this.http.get<unknown>(`${this.basePath}/${patientId}/fhir-resource`);
+  }
+
+  /** The tenant's FHIR base, for links to the raw resources. */
+  fhirBase(): string {
+    return `${environment.apiBaseUrl}/fhir/${this.tenantContext.tenantName()}`;
+  }
+
   getPatientVaccinations(patientId: string, isGolden = true): Observable<VaccinationMaster[]> {
     const params = new HttpParams().set('isGolden', isGolden);
     return this.http.get<VaccinationMaster[]>(`${this.basePath}/${patientId}/vaccination`, {params});

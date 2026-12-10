@@ -1,5 +1,6 @@
 import {Component, computed, inject, OnInit, signal, viewChild} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
+import {Button} from 'primeng/button';
 import {
   DataColumn,
   DataRow,
@@ -11,7 +12,7 @@ import {
 import {IisOrganization} from '../../models/organization.model';
 import {OrganizationApiService} from '../../services/organization-api.service';
 
-type OrganizationTool = 'view' | 'json' | 'fhir';
+type OrganizationTool = 'history' | 'json' | 'fhir';
 
 /** An organization flattened to the values the table shows, sorts and searches. */
 export interface OrganizationRow extends DataRow {
@@ -39,7 +40,7 @@ export function organizationRows(organizations: IisOrganization[]): Organization
 @Component({
   selector: 'app-organization-list',
   standalone: true,
-  imports: [DataTableComponent, RecordToolsComponent, JsonViewerDialogComponent],
+  imports: [Button, DataTableComponent, RecordToolsComponent, JsonViewerDialogComponent],
   template: `
     <div class="organization-list">
       <h1>Organizations</h1>
@@ -53,12 +54,15 @@ export function organizationRows(organizations: IisOrganization[]): Organization
         emptyMessage="No organizations found."
         loadingMessage="Loading organizations…"
       >
+        <ng-template #actions let-row>
+          <p-button icon="pi pi-eye" [rounded]="true" [text]="true" size="small" ariaLabel="View organization" (onClick)="onSelectOrganization(row)" />
+        </ng-template>
         <ng-template #expansion let-row>
           <sui-record-tools [tools]="tools" (toolSelect)="onTool($event, row)" />
         </ng-template>
       </sui-data-table>
 
-      <sui-json-viewer-dialog header="FHIR Organization" />
+      <sui-json-viewer-dialog [header]="jsonHeader()" />
     </div>
   `,
   styles: `
@@ -81,7 +85,7 @@ export class OrganizationListComponent implements OnInit {
   ];
   readonly searchFields = ['organizationId', 'name', 'identifiers', 'types', 'location'];
   readonly tools: RecordTool<OrganizationTool>[] = [
-    {action: 'view', label: 'View', icon: 'pi pi-eye', tooltip: 'Open the organization, with its patients and students'},
+    {action: 'history', label: 'History', icon: 'pi pi-clock', tooltip: 'Show the FHIR history of the organization'},
     {action: 'json', label: 'JSON', icon: 'pi pi-code', tooltip: 'Show the FHIR Organization as stored'},
     {action: 'fhir', label: 'FHIR API', icon: 'pi pi-external-link', tooltip: 'Open the FHIR Organization in a new tab'},
   ];
@@ -89,6 +93,7 @@ export class OrganizationListComponent implements OnInit {
   organizations = signal<IisOrganization[]>([]);
   loading = signal(false);
   rows = computed(() => organizationRows(this.organizations()));
+  jsonHeader = signal('FHIR Organization');
 
   ngOnInit(): void {
     this.loading.set(true);
@@ -101,18 +106,28 @@ export class OrganizationListComponent implements OnInit {
     });
   }
 
+  onSelectOrganization(row: OrganizationRow): void {
+    this.router.navigate([row.organizationId], {relativeTo: this.route});
+  }
+
   onTool(tool: OrganizationTool, row: OrganizationRow): void {
     switch (tool) {
-      case 'view':
-        this.router.navigate([row.organizationId], {relativeTo: this.route});
+      case 'history':
+        this.organizationApi.getOrganizationHistory(row.organizationId)
+          .subscribe((bundle) => this.showJson('FHIR Organization History', bundle));
         break;
       case 'json':
         this.organizationApi.getOrganizationFhir(row.organizationId)
-          .subscribe((resource) => this.jsonViewer().open(JSON.stringify(resource, null, 2)));
+          .subscribe((resource) => this.showJson('FHIR Organization', resource));
         break;
       case 'fhir':
         window.open(`${this.organizationApi.fhirBase()}/Organization/${row.organizationId}`, '_blank', 'noopener');
         break;
     }
+  }
+
+  private showJson(header: string, json: unknown): void {
+    this.jsonHeader.set(header);
+    this.jsonViewer().open(JSON.stringify(json, null, 2));
   }
 }
