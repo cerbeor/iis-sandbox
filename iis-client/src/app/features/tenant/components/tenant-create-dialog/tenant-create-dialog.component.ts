@@ -104,7 +104,8 @@ export class TenantCreateDialogComponent {
   visible = signal(false);
   tenantName = signal('');
   creating = signal(false);
-  created = output<void>();
+  /** The new tenant's name. */
+  created = output<string>();
 
   activeFlavors = computed(() => getActiveFlavors(this.tenantName(), this.flavors()));
 
@@ -142,7 +143,7 @@ export class TenantCreateDialogComponent {
       next: () => {
         this.creating.set(false);
         this.visible.set(false);
-        this.created.emit();
+        this.created.emit(name);
       },
       error: () => this.creating.set(false),
     });

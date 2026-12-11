@@ -59,13 +59,11 @@ describe('IisShellContext', () => {
     expect(context.navSections()[1].id).toBe('Tenant');
   });
 
-  it('shows the tenant as the breadcrumb', () => {
+  it('shows no breadcrumb: the tenant switcher shows the tenant', () => {
     const {context, tenants} = setup();
     tenants.setTenant({orgId: 2, organizationName: 'acme'});
 
-    expect(context.breadcrumbs()).toEqual([
-      {label: 'acme', icon: 'pi pi-building', link: '/t/acme/dashboard', current: true},
-    ]);
+    expect(context.breadcrumbs()).toEqual([]);
   });
 
   it('adds user administration for admins only', () => {

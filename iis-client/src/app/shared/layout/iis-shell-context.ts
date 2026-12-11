@@ -1,4 +1,4 @@
-import {computed, inject, Injectable} from '@angular/core';
+import {computed, inject, Injectable, signal} from '@angular/core';
 import {BreadcrumbItem, NavItem, NavSection, ShellContext} from '@cerbeor/sandbox-ui/layout';
 import {AuthService} from '../../core/services/auth.service';
 import {TenantContextService} from '../../core/services/tenant-context.service';
@@ -93,8 +93,6 @@ export class IisShellContext implements ShellContext {
     return sections;
   });
 
-  readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
-    const tenant = this.tenantContext.tenantName();
-    return tenant ? [{label: tenant, icon: 'pi pi-building', link: `/t/${tenant}/dashboard`, current: true}] : [];
-  });
+  /** None: the tenant switcher in the top bar shows the context, as in EHR. */
+  readonly breadcrumbs = signal<BreadcrumbItem[]>([]).asReadonly();
 }

@@ -20,12 +20,17 @@ async function render(tenant?: string) {
   if (tenant) {
     TestBed.inject(TenantContextService).setTenant({orgId: 1, organizationName: tenant});
   }
-  TestBed.inject(HttpTestingController)
+  const http = TestBed.inject(HttpTestingController);
+  http.match('/iis/rest/tenant').forEach((request) => request.flush([]));
+  http
     .expectOne('/iis/rest/flavors')
     .flush([
       {key: 'SINGLENAME', behaviorDescription: 'Patients take a single name'},
       {key: 'NOVACCINE', behaviorDescription: 'Ignores vaccinations'},
     ]);
+  h.detectChanges();
+  // ngModel hands the tenant switcher its value asynchronously.
+  await h.fixture.whenStable();
   h.detectChanges();
   return h;
 }
@@ -44,7 +49,7 @@ describe('MainLayoutComponent', () => {
 
     const tags = h.queryAll<HTMLElement>('.topbar-extras p-tag').map((t) => (t.textContent ?? '').trim());
     expect(tags).toEqual(['FHIR R4', 'SINGLENAME']);
-    expect(h.text('.crumb--current')).toContain('acme SINGLENAME');
+    expect(h.text('app-tenant-switcher .tenant-value')).toContain('acme SINGLENAME');
   });
 
   it('shows no flavors without a tenant', async () => {

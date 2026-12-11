@@ -5,14 +5,16 @@ import {Tooltip} from 'primeng/tooltip';
 import {TenantContextService} from '../../../core/services/tenant-context.service';
 import {getActiveFlavors, ProcessingFlavor} from '../../../features/tenant/models/flavor.model';
 import {TenantApiService} from '../../../features/tenant/services/tenant-api.service';
+import {TenantSwitcherComponent} from '../tenant-switcher/tenant-switcher.component';
 
-/** IIS's frame: the shared shell, plus the FHIR version and the tenant's processing flavors. */
+/** IIS's frame: the shared shell, plus the tenant switcher, the FHIR version and the tenant's processing flavors. */
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [ShellComponent, Tag, Tooltip],
+  imports: [ShellComponent, Tag, Tooltip, TenantSwitcherComponent],
   template: `
     <sui-shell title="IIS Sandbox" icon="pi pi-database">
+      <app-tenant-switcher topbarStart [flavors]="allFlavors()" />
       <span topbarStart class="topbar-extras">
         <p-tag value="FHIR R4" severity="info" />
         @for (flavor of activeFlavors(); track flavor.key) {
@@ -39,7 +41,7 @@ export class MainLayoutComponent implements OnInit {
   private readonly tenantContext = inject(TenantContextService);
   private readonly tenantApi = inject(TenantApiService);
 
-  private readonly allFlavors = signal<ProcessingFlavor[]>([]);
+  protected readonly allFlavors = signal<ProcessingFlavor[]>([]);
 
   readonly activeFlavors = computed(() => {
     const name = this.tenantContext.tenantName();
