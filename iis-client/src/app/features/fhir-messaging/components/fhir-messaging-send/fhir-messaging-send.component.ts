@@ -23,7 +23,16 @@ import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-u
         Test Data Only — Do not submit real patient data.
       </p-message>
 
-      <p-card header="FHIR Bundle Message">
+      <p-card>
+        <ng-template #title>
+          <div class="card-title">
+            <span>FHIR Bundle Message</span>
+            <div class="title-actions">
+              <p-button label="Reset" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="onReset()" />
+              <p-button label="Submit" icon="pi pi-send" (onClick)="onSubmit()" [loading]="submitting()" />
+            </div>
+          </div>
+        </ng-template>
         <div class="form-layout">
           <div class="textarea-toolbar">
             <p-button label="Load Sample" icon="pi pi-file-plus" severity="secondary" [outlined]="true" size="small" (onClick)="onLoadSample()" [loading]="loadingSample()" />
@@ -38,9 +47,6 @@ import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-u
               <label for="facilityName">Sending organization name</label>
               <input pInputText id="facilityName" [(ngModel)]="facilityName" placeholder="Overrides the message segments" />
             </div>
-            <div class="actions">
-              <p-button label="Submit" icon="pi pi-send" (onClick)="onSubmit()" [loading]="submitting()" />
-            </div>
           </div>
         </div>
       </p-card>
@@ -49,8 +55,6 @@ import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-u
         <p-card header="Response" styleClass="mt-4">
         <div class="form-layout">
           <div class="textarea-toolbar">
-              <p-button label="Reset" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="onReset()" />
-
             <span class="spacer"></span>
 
             <p-button icon="pi pi-copy" [rounded]="true" [text]="true" size="small" pTooltip="Copy" (onClick)="copyToClipboard(response()!)" />
@@ -71,6 +75,13 @@ import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-u
   styles: `
     .fhir-messaging { max-width: 960px; }
     h1 { margin: 0 0 1rem; }
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .title-actions { display: flex; gap: 0.5rem; }
     .form-layout {
       display: flex;
       flex-direction: column;
@@ -99,10 +110,6 @@ import {CodeEditorComponent, JsonViewerDialogComponent} from '@cerbeor/sandbox-u
         font-weight: 500;
       }
       input { width: 100%; }
-    }
-    .actions {
-      display: flex;
-      gap: 0.5rem;
     }
     .mb-4 { margin-bottom: 1rem; }
     .mt-4 { margin-top: 1rem; }
@@ -151,7 +158,10 @@ export class FhirMessagingSendComponent {
     });
   }
 
+  /** Back to the empty form: no bundle, no sending organization, no response. */
   onReset(): void {
+    this.messageData.set('');
+    this.facilityName.set('');
     this.response.set(null);
     this.error.set(null);
   }
