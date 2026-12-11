@@ -1,4 +1,4 @@
-import {Component, inject, input, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, input, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TabsModule} from 'primeng/tabs';
 import {Fieldset} from 'primeng/fieldset';
@@ -23,6 +23,8 @@ import {
 } from '../../../recommendation/components/patient-recommendations/patient-recommendations.component';
 import {DateFormatPipe} from '../../../../shared/pipes/date-format.pipe';
 import {PatientHistoryComponent} from '../patient-history/patient-history.component';
+import {PatientStudentComponent} from '../patient-student/patient-student.component';
+import {isStudent} from '../../models/student';
 import {Card} from "primeng/card";
 import {OrganizationLinkComponent} from '../../../organization/components/organization-link/organization-link.component';
 
@@ -45,6 +47,7 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
     PatientRecommendationsComponent,
     DateFormatPipe,
     PatientHistoryComponent,
+    PatientStudentComponent,
     Card,
     OrganizationLinkComponent,
   ],
@@ -86,6 +89,9 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
         <p-tabs [(value)]="tab">
           <p-tablist>
             <p-tab value="0">Demographics</p-tab>
+            @if (student()) {
+              <p-tab [value]="studentTab">Student Information</p-tab>
+            }
             <p-tab value="1">Vaccinations ({{ vaccinations().length }})</p-tab>
             <p-tab value="2">Observations ({{ observations().length }})</p-tab>
             <p-tab value="3">Related Patients ({{ relatedPatients().length }})</p-tab>
@@ -130,31 +136,6 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
                   </div>
                 </p-fieldset>
 
-                @if (patient()!.schoolInfo; as school) {
-                  <p-fieldset legend="School">
-                    <div class="info-grid">
-                      <div class="info-item">
-                        <span class="label">School</span>
-                        <span class="value"><app-organization-link [reference]="school.schoolOrganizationId" /></span>
-                      </div>
-                      <div class="info-item">
-                        <span class="label">School Year</span>
-                        <span class="value">{{ school.schoolYear || '-' }}</span>
-                      </div>
-                      <div class="info-item">
-                        <span class="label">Enrollment</span>
-                        <span class="value">
-                          @if (school.enrollmentStart || school.enrollmentEnd) {
-                            {{ school.enrollmentStart | iisDate }} – {{ school.enrollmentEnd | iisDate }}
-                          } @else {
-                            -
-                          }
-                        </span>
-                      </div>
-                    </div>
-                  </p-fieldset>
-                }
-
                 @if (patient()!.addresses.length) {
                   <p-fieldset legend="Address">
                     @for (addr of patient()!.addresses; track $index) {
@@ -186,6 +167,17 @@ import {OrganizationLinkComponent} from '../../../organization/components/organi
                 }
               </div>
             </p-tabpanel>
+
+            @if (student()) {
+              <p-tabpanel [value]="studentTab">
+                <app-patient-student
+                  [patient]="patient()!"
+                  [records]="relatedPatients()"
+                  [isGolden]="!asNonGolden()"
+                  [observations]="observations()"
+                />
+              </p-tabpanel>
+            }
 
             <p-tabpanel value="1">
               <p-table [value]="vaccinations()" styleClass="p-datatable-sm" [paginator]="true" [rows]="10" [rowHover]="true">
@@ -306,6 +298,12 @@ export class PatientDetailComponent implements OnInit {
   /** The open tab; History loads only once opened. */
   tab = signal<string | number | undefined>('0');
   readonly historyTab = 'history';
+  readonly studentTab = 'student';
+  /** Whether a school roster message reported on the patient: shows the Student Information tab. */
+  student = computed(() => {
+    const patient = this.patient();
+    return !!patient && isStudent(patient, this.relatedPatients(), !this.asNonGolden(), this.observations());
+  });
 
   ngOnInit(): void {
     const patientId = this.route.snapshot.paramMap.get('patientId')!;
